@@ -18,6 +18,17 @@ description: When to use it, in one line.
 ---
 ```
 
+## Skills
+
+| Skill | What it does |
+| --- | --- |
+| [design-grok-bot](skills/design-grok-bot/SKILL.md) | Design and create a new Grok Bot: pin one job, ask a few preferences, write the persona, then verify the live profile. |
+| [prove-service-live](skills/prove-service-live/SKILL.md) | Before claiming a service is live, probe the process that should be serving — a green build is not enough. |
+| [routine-healthcheck](skills/routine-healthcheck/SKILL.md) | Audit a fleet's scheduled and event routines for waste (too frequent, dead, duplicate, leftover). |
+| [security-audit](skills/security-audit/SKILL.md) | Source-first security review of a codebase, with a full audit workflow when one is explicitly requested. Adapted from Cloudflare's security-audit skill (MIT). |
+| [token-budget](skills/token-budget/SKILL.md) | Measure where an agent fleet's tokens go, rank fixes, and run a repeatable before/after check. |
+| [transcript-healthcheck](skills/transcript-healthcheck/SKILL.md) | Scan recent bot transcripts for user friction and propose skills, bots, or routines that would remove it. |
+
 ## Note
 
 This repo is public. Strip names, emails, tokens, and other personal details before committing.
