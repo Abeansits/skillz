@@ -22,6 +22,7 @@ description: When to use it, in one line.
 
 | Skill | What it does |
 | --- | --- |
+| [codebase-entropy-reduction](skills/codebase-entropy-reduction/SKILL.md) | Long-running /goal prompt that systematically refactors a codebase toward single sources of truth, deep modules, and enforced architecture. |
 | [design-grok-bot](skills/design-grok-bot/SKILL.md) | Design and create a new Grok Bot: pin one job, ask a few preferences, write the persona, then verify the live profile. |
 | [prove-service-live](skills/prove-service-live/SKILL.md) | Before claiming a service is live, probe the process that should be serving — a green build is not enough. |
 | [routine-healthcheck](skills/routine-healthcheck/SKILL.md) | Audit a fleet's scheduled and event routines for waste (too frequent, dead, duplicate, leftover). |
