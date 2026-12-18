@@ -1,0 +1,4 @@
+interface:
+  display_name: "One More"
+  short_description: "Improve game feel and test who wants another turn"
+  default_prompt: "Use $one-more to find one gameplay moment worth improving and a way to test the change."
