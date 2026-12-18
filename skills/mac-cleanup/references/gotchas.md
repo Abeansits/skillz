@@ -107,9 +107,11 @@ Back up each config next to the original (`<file>.bak-<reason>`) before editing.
 - **On a managed (MDM/EDR) Mac, do not remove security or management agents**
   (MDM, EDR, vulnerability scanners). Report them as expected.
 - **Remote-access and RMM tools** (ScreenConnect, TeamViewer, AnyDesk, etc.) with
-  persistent root daemons are a top attacker foothold. If one predates the current
-  MDM or looks orphaned, flag it and draft a note for IT asking whether it is
-  sanctioned. Do not remove it yourself on a company machine.
+  persistent root daemons are a top attacker foothold. If the person didn't
+  install it, or it predates the current management setup, flag it. On a Mac
+  someone else manages, draft a note asking that admin whether it is still
+  needed, and don't remove it yourself. On their own Mac, ask whether they
+  remember installing it before suggesting removal.
 - An app whose name does not match its signing team, or a bundle ID like
   `com.example.*`, is worth one question. It is often the user's own build or a
   new product, so ask before calling it malicious. Check `codesign -dvv`,

@@ -17,6 +17,38 @@ what they approve → verify**. The bundled script gathers the facts quickly. Yo
 judgement does the rest: follow anything that looks odd, and don't stop at what
 the script printed.
 
+## The live report
+
+`assets/report.html` is a page that shows the whole run as it happens. It
+has a phase rail (focus, audit, recommend, act, verify) and a map of the five
+areas that fills in as each one is checked. It also shows disk space before and
+after, next steps the person can tick off, open options and a done list. Every
+section has a designed empty state, so **start it in step 1** and keep it current:
+
+- The page reads `report.json` beside it. If it can't fetch that (opened as a
+  local file), it uses the inline `<script id="report-data">` block. The schema
+  is in the comment at the top of the template, and
+  `assets/example-report.json` shows a mid-run example.
+- **Publishing tool available** (e.g. an artifact or page server): create a
+  private page from `report.html` + `report.json` at the start. At each phase
+  change, re-upload only `report.json`. Share the link once, early.
+- **No publishing tool**: copy the template somewhere durable (e.g.
+  `~/mac-cleanup-report.html`), write the JSON inline, and `open` it.
+  Refresh it at each phase.
+- Set `updated` (ISO time with offset) and a one-line `now` every time. Mark
+  areas `pending` → `running` → `done` during the audit; mark steps `doing` and
+  `done` as you act.
+- Use real measured numbers only. If two measurements disagree (e.g. per-item
+  sizes vs. the change in free space), say so in `disk.note`.
+- Give each step an `owner` ("You", "Claude", "Admin"…) instead of assuming who
+  manages the machine.
+- Give each option a numeric `size` (when it frees space) and a `safety` label
+  (`safe`, `check`, `admin`, `readonly`). The person ticks options on the page,
+  sees the total, and copies a ready-made request back to you. Treat that pasted
+  list as their approval for exactly those items.
+- Preview the empty phases with `#preview-focus`, `#preview-audit` or
+  `#preview-recommend` on the page URL.
+
 ## 1. Ask what to focus on
 
 Unless the request already names the areas, ask with one multi-select question:
@@ -26,13 +58,15 @@ Unless the request already names the areas, ask with one multi-select question:
 - **Startup & background, incl. suspicious software**: login items, LaunchAgents/Daemons, remote-access tools, odd signatures, open ports
 - **Upgrades**: brew, mise, App Store, macOS
 
-If they pick everything, that's fine. Also ask whether this is a company-managed
-Mac if `profiles status` doesn't already make that clear. It changes what you may
-remove (see gotchas).
+If they pick everything, that's fine. Also ask who manages this Mac (them, a
+company, someone else) if `profiles status` doesn't already make that clear. It
+changes what you may remove (see gotchas). Start the live report with
+`phase: "focus"` and the chosen `focus` areas.
 
 ## 2. Audit (read-only)
 
-Run the bundled script for the chosen areas:
+Set `phase: "audit"` and run the bundled script for the chosen areas (one area
+at a time if you want the report's map to fill in live):
 
 ```bash
 bash <skill-dir>/scripts/audit.sh security startup packages upgrades disk   # or a subset; no args = all
@@ -62,8 +96,9 @@ Lead with the single most important action. Then group findings so the person
 can approve them in batches:
 
 1. **Suspicious (ranked).** What it is, the evidence (signer, install date,
-   persistence), and the likely innocent explanation. Recommend a next step; for
-   company machines that's often "ask IT" with a ready-to-send draft. Also list
+   persistence), and the likely innocent explanation. Recommend a next step. When
+   someone else manages the Mac (an employer, a family member), that's often
+   "ask them", with a ready-to-send draft. Also list
    what you checked and found fine, briefly, so they know it was looked at.
 2. **Now: safe and reversible.** Missing-app casks, empty taps, rebuildable
    caches, dead PATH lines, duplicate version managers. Give sizes and one
@@ -77,7 +112,12 @@ accessed today). It shows you looked, and it prevents a bad deletion. Keep each
 list to about five items and split it if it's longer. Be specific about time
 ("~2 min") and space ("frees ~10 GB").
 
+Update the live report: `phase: "recommend"`, fill `next` and `options`.
+
 ## 4. Act on approval only
+
+Set `phase: "act"`. As each step starts and finishes, update its `state`, and
+add finished work to `done`.
 
 - Do exactly the approved items. If a related cleanup turns up (another dead PATH
   line next to the approved one), it's fine to include it when it's equally
@@ -101,6 +141,7 @@ list to about five items and split it if it's longer. Be specific about time
 ## 5. Verify and close
 
 Re-check each change: the tool is gone, the shell still starts, versions
-resolve in a project folder, and free space before → after. Finish with a
-checklist of what's done, what's still open (with the exact command or
-setting), and one concrete next step.
+resolve in a project folder, and free space before → after. Set the report to
+`phase: "verify"` while checking, then `"done"` with the final `figures`, `disk`
+numbers and any steps still open for the person. Then finish with a short checklist of what's done, what's still open
+(with the exact command or setting), and one concrete next step.
