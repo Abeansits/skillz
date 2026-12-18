@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac cleanup report</title>
+<meta name="claude:search" content="A live report for a Mac cleanup, from choosing focus areas through audit, recommendations, changes and verification. A large ring gauge shows audit progress, then disk space used, reclaimed and free. Five audit areas fill in as they are checked; options can be ticked to total the space they free and copy a request. Calm survey-map styling in sea blue, off-white and brown with magenta for what needs action, in light and dark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef1);--sea:light-dark(#bfe3ee,#143544);--deep:light-dark(#9ccfe0,#1d4a5d);--land:light-dark(#ffffff,#112a34);--brown:light-dark(#a8551b,#e0965c);--mag:light-dark(#d6127e,#ff5aa8);--soft:light-dark(#53636b,#9fb2ba);--rule:light-dark(#e3ddcc,#22404c);--free:light-dark(#ffffff,#3d7187)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5.2vw,54px);max-width:16ch;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.2vw,34px)}
+h3{font-size:19px;line-height:1.2}
+p{margin:0}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(6vw,18px);padding-right:max(6vw,18px)}
+.wrap{max-width:1180px;margin:0 auto}
+.sea{background:var(--sea)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:clamp(24px,3vw,40px)}
+.lede{color:var(--soft);max-width:60ch}
+
+/* header */
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.status{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:15px;color:var(--soft);margin-bottom:22px}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mag);position:relative}
+.dot.still{background:var(--soft)}
+.dot:not(.still)::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--mag);animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{transform:scale(.5);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.now{margin-top:18px;font-size:18px;max-width:44ch}
+.tally{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px 28px;margin:30px 0 0;padding-top:22px;border-top:2px solid var(--deep)}
+.figs dt{font-size:14px;color:var(--soft)}
+.figs dd{margin:2px 0 0;font-size:clamp(22px,2.4vw,28px);font-weight:800;line-height:1.15}
+.figs dd small{display:block;font-size:14px;font-weight:400;color:var(--soft);line-height:1.45;margin-top:3px}
+
+/* gauge */
+.gauge{position:relative;width:min(100%,380px);aspect-ratio:1;margin-inline:auto}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.gauge circle{fill:none;stroke-width:24}
+.gauge .seg{transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1),stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)}
+.gauge .spin{transform-origin:110px 110px;animation:spin 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gauge .mid{position:absolute;inset:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.gauge .big{font-size:clamp(36px,6vw,58px);font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.gauge .cap{font-size:15px;color:var(--soft);margin-top:8px;max-width:16ch;line-height:1.35}
+.theme{margin-left:auto;min-height:36px;width:36px;padding:0;border-radius:50%;background:transparent;color:var(--ink);border:1.5px solid var(--deep);display:inline-grid;place-items:center}
+.theme:hover{border-color:var(--ink)}
+.theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.gkey{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:14px}
+.gkey b{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* phase rail */
+.rail{list-style:none;margin:clamp(36px,5vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rail li{padding-top:14px;border-top:5px solid var(--deep);font-size:15px;color:var(--soft);position:relative;overflow:hidden}
+.rail li.past{border-top-color:var(--ink);color:var(--ink)}
+.rail li.cur{border-top-color:var(--mag);color:var(--ink);font-weight:800}
+.rail li.cur::before{content:"";position:absolute;top:-5px;left:0;height:5px;width:40%;background:var(--land);opacity:.55;animation:run 2.4s ease-in-out infinite}
+@keyframes run{from{left:0}to{left:60%}}
+.rail span{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+
+/* chips & badges */
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--land);color:var(--ink)}
+.chip.warn{background:var(--brown);color:var(--bg)}
+.chip.risk{background:var(--mag);color:#fff}
+.chip.ghost{background:transparent;border:1px solid var(--rule);color:var(--soft)}
+.chip.safe{background:var(--sea)}
+.chip.check{background:transparent;border:1.5px solid var(--brown);color:var(--brown)}
+.chip.admin{background:transparent;border:1.5px solid var(--mag);color:var(--mag)}
+.chip.readonly{background:transparent;border:1.5px solid var(--soft);color:var(--soft)}
+
+/* area map */
+.map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+.tile{grid-column:span 2;background:var(--land);padding:clamp(20px,2.4vw,30px);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;min-height:170px;box-shadow:0 1px 0 var(--rule)}
+.tile:nth-child(n+4){grid-column:span 3}
+.tile header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tile.off{background:transparent;box-shadow:none;outline:2px dashed var(--rule);outline-offset:-2px;color:var(--soft)}
+.tile.pending{outline:2px dashed var(--deep);outline-offset:-2px}
+.tile.running::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--sea) 70%,transparent) 50%,transparent 70%);background-size:220% 100%;animation:scan 1.6s linear infinite;pointer-events:none}
+@keyframes scan{from{background-position:120% 0}to{background-position:-120% 0}}
+.tile .wait{color:var(--soft);font-size:15px;margin-top:auto}
+.tile ul{list-style:none;margin:0;padding:0}
+.tile li{padding:7px 0 7px 18px;border-top:1px solid var(--rule);position:relative;font-size:15.5px}
+.tile li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:8px;border-radius:2px;background:var(--sea);outline:1px solid var(--soft)}
+.tile li.warn::before{background:var(--brown);outline:0}
+.tile li.risk::before{background:var(--mag);outline:0}
+
+/* disk */
+.row{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;align-items:center;font-size:15px;margin-bottom:12px}
+.bar{display:flex;height:40px;background:var(--land);outline:2px solid var(--ink);outline-offset:-2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.used{background:var(--brown)}
+.won{background:repeating-linear-gradient(135deg,var(--mag) 0 8px,transparent 8px 13px)}
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:22px}
+.strip div{background:var(--land);border-top:6px solid var(--mag);padding:12px 14px;flex-grow:1;flex-basis:0;min-width:110px}
+.strip strong{display:block;font-size:22px;font-weight:800}
+.strip span{font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:14px;max-width:80ch}
+
+/* steps */
+.steps{display:grid;gap:12px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px 18px;align-items:start;background:var(--land);padding:20px 22px;border-left:6px solid var(--mag);transition:opacity .3s;box-shadow:0 1px 0 var(--rule)}
+.step.later{border-left-color:var(--deep)}
+.step.doing{border-left-color:var(--brown)}
+.step.done{opacity:.55}
+.step.done h3{text-decoration:line-through;text-decoration-thickness:2px}
+input[type=checkbox]{width:26px;height:26px;margin:0;accent-color:var(--mag);cursor:pointer}
+.step p{color:var(--soft);font-size:15.5px;margin-top:4px}
+.tags{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:14px;white-space:nowrap}
+.tags b{font-weight:600}
+.cmd{grid-column:2/-1;display:flex;gap:8px;align-items:stretch;margin-top:6px}
+.cmd code{flex:1;background:var(--bg);padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
+button{font:600 14px Overpass,system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;padding:0 16px;min-height:44px;cursor:pointer;border-radius:2px}
+button.go{background:var(--mag);color:#fff;font-size:15px;padding:0 22px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+
+/* options */
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 18px;align-items:center;background:var(--land);padding:18px 22px;cursor:pointer;box-shadow:0 1px 0 var(--rule);transition:outline-color .2s}
+.opt:has(input:checked){outline:2px solid var(--mag);outline-offset:-2px}
+.opt h3{font-size:18px}
+.opt p{color:var(--soft);font-size:15px;margin-top:3px}
+.opt .pick{color:var(--mag);font-weight:600}
+.opt .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
+.opt .size{font-size:22px;font-weight:800;white-space:nowrap}
+.basket{position:sticky;bottom:0;margin-top:18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:14px 18px 14px 22px}
+.basket strong{font-size:20px}
+.basket span{opacity:.8;font-size:15px}
+.basket button{background:var(--mag);color:#fff}
+
+.donel{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:56px}
+.donel li{break-inside:avoid;padding:12px 0 12px 32px;position:relative;border-bottom:1px solid var(--rule)}
+.donel li::before{content:"";position:absolute;left:3px;top:17px;width:13px;height:7px;border-left:3px solid var(--mag);border-bottom:3px solid var(--mag);transform:rotate(-45deg)}
+.donel small{display:block;color:var(--soft);font-size:15px}
+.blank{border:2px dashed var(--rule);padding:clamp(22px,3vw,36px);color:var(--soft);max-width:70ch}
+.blank strong{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.sea .blank{border-color:var(--deep)}
+footer{font-size:14px;color:var(--soft)}
+
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.gauge{width:min(80vw,320px)}.map{grid-template-columns:minmax(0,1fr)}.tile,.tile:nth-child(n+4){grid-column:auto}}
+@media(max-width:600px){body{font-size:16px}.rail{grid-template-columns:minmax(0,1fr)}.rail li{border-top:0;border-left:5px solid var(--deep);padding:4px 0 4px 12px}.rail li.past{border-left-color:var(--ink)}.rail li.cur{border-left-color:var(--mag)}.rail li.cur::before{display:none}
+ .step,.opt{grid-template-columns:32px minmax(0,1fr)}.tags,.opt .side{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!--
+  Mac cleanup report template (part of the mac-cleanup skill).
+
+  Data comes from report.json next to this page when it can be fetched (published
+  pages), otherwise from the inline <script id="report-data"> block (local files).
+  Update only the data; the page draws every phase, including empty ones.
+
+  Schema (all optional):
+    title, meta            strings
+    updated                ISO time with offset, e.g. "2026-12-17T18:40:00-08:00"
+    phase                  "focus" | "audit" | "recommend" | "act" | "verify" | "done"
+    now                    one line: what is happening right now
+    focus                  area ids in scope: security, startup, packages, upgrades, disk
+    figures[]              {label, value, note}
+    areas[]                {id, state: "pending"|"running"|"done", status: "ok"|"warn"|"risk",
+                            summary, items[]: {text, level: "ok"|"warn"|"risk"}}
+    disk                   {total, freeBefore, freeNow, unit, reclaimed[]: {label, size}, note}
+    next[]                 {text, why, cmd, time, when: "now"|"later",
+                            state: "todo"|"doing"|"done", owner: "You"|"Claude"|"Admin"|...}
+    options[]              {item, why, size (number, same unit as disk), impact (text when no size),
+                            safety: "safe"|"check"|"admin"|"readonly", choices, pick}
+    done[]                 {text, detail}
+    footer                 string
+  In inline JSON strings write "<\/" instead of "</". Values are shown as text.
+  Preview other phases with #preview-focus, #preview-audit or #preview-recommend.
+-->
+<script id="report-data" type="application/json">
+{
+  "title": "Mac cleanup",
+  "phase": "focus",
+  "now": "Choosing what to look at first.",
+  "focus": []
+}
+</script>
+
+<header class="band sea">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="status"><span class="live"><span class="dot" id="dot"></span><span id="livetxt"></span></span><span id="ago"></span><span id="meta"></span><button type="button" class="theme" id="theme" aria-label="Switch to dark mode"></button></div>
+        <h1 id="title">Mac cleanup</h1>
+        <p class="now" id="now"></p>
+        <div class="tally" id="tally"></div>
+        <dl class="figs" id="figs" aria-label="Key figures"></dl>
+      </div>
+      <div>
+        <div class="gauge" id="gauge"></div>
+        <div class="gkey" id="gkey"></div>
+      </div>
+    </div>
+    <ol class="rail" id="rail" aria-label="Phases"></ol>
+  </div>
+</header>
+
+<section class="band" id="areas-sec">
+  <div class="wrap">
+    <div class="head"><h2>What the audit shows</h2><p class="lede" id="areas-lede"></p></div>
+    <div class="map" id="map"></div>
+  </div>
+</section>
+
+<section class="band sea" id="disk-sec">
+  <div class="wrap">
+    <div class="head"><h2>Where the space went</h2><p class="lede" id="disk-lede"></p></div>
+    <div id="disk"></div>
+  </div>
+</section>
+
+<section class="band" id="next-sec">
+  <div class="wrap">
+    <div class="head"><h2>Next steps</h2><p class="lede">In order. Tick them off as you go; ticks stay in this browser.</p></div>
+    <div class="steps" id="next"></div>
+  </div>
+</section>
+
+<section class="band sea" id="opt-sec">
+  <div class="wrap">
+    <div class="head"><h2>Your options</h2><p class="lede">Pick what you want done, then hand the list to Claude. Nothing changes until you do.</p></div>
+    <div id="opts"></div>
+  </div>
+</section>
+
+<section class="band" id="done-sec">
+  <div class="wrap">
+    <div class="head"><h2>Done</h2></div>
+    <div id="done"></div>
+  </div>
+</section>
+
+<footer class="band sea"><div class="wrap" id="foot">Made by the mac-cleanup skill. The audit only reads; every change is approved first.</div></footer>
+
+<script>
+{
+  const AREAS = [
+    {id:'security', name:'Security', hint:'Remote-access tools, signatures, open ports, system protections'},
+    {id:'startup', name:'Startup & background', hint:'Login items, LaunchAgents and Daemons, heavy processes'},
+    {id:'packages', name:'Packages & toolchains', hint:'Homebrew, taps, version managers, PATH'},
+    {id:'upgrades', name:'Upgrades', hint:'Homebrew, tool managers, App Store, macOS'},
+    {id:'disk', name:'Disk space', hint:'Caches, models, package stores, Docker, Trash'}
+  ];
+  const PHASES = [
+    {id:'focus', name:'Focus', d:'Pick areas'},
+    {id:'audit', name:'Audit', d:'Read-only scan'},
+    {id:'recommend', name:'Recommend', d:'Ranked options'},
+    {id:'act', name:'Act', d:'Approved changes'},
+    {id:'verify', name:'Verify', d:'Check and close'}
+  ];
+  const SAFE = {safe:'Safe to remove', check:'Check first', admin:'Needs admin', readonly:'Read-only'};
+  const LBL = {ok:'Fine', warn:'Worth a look', risk:'Act on this'};
+  const $ = id => document.getElementById(id);
+  const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const lv = l => ['ok','warn','risk'].includes(l) ? l : 'ok';
+  const fmt = n => (Math.round(n * 10) / 10).toLocaleString();
+  const blank = (t, s) => `<div class="blank"><strong>${e(t)}</strong>${e(s)}</div>`;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = {get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }};
+  let R = {};
+
+  const countUp = (el, to, pre = '', post = '') => {
+    if (still || !isFinite(to)) { el.textContent = pre + fmt(to) + post; return; }
+    const t0 = performance.now(), dur = 1100;
+    const whole = Number.isInteger(to), step = t => { const k = Math.min(1, (t - t0) / dur), v = to * (1 - (1 - k) ** 3); el.textContent = pre + (whole ? Math.round(v).toLocaleString() : fmt(v)) + post; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+
+  // ring: segments [{v, color, cls}] of a total; returns svg string
+  const C = 2 * Math.PI * 86;
+  const ring = (segs, total, extra = '') => {
+    let at = 0;
+    const arcs = segs.map(s => { const len = C * Math.max(0, s.v) / total, o = `<circle class="seg" cx="110" cy="110" r="86" style="stroke:${s.color}" stroke-dasharray="0 ${C}" data-d="${len} ${C}" stroke-dashoffset="${-at}"></circle>`; at += len; return o; }).join('');
+    return `<svg viewBox="0 0 220 220" aria-hidden="true"><defs><pattern id="st" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" style="fill:var(--land)"></rect><rect width="5" height="9" style="fill:var(--mag)"></rect></pattern></defs>
+      <circle cx="110" cy="110" r="86" style="stroke:var(--deep)"></circle>${arcs}${extra}</svg>`;
+  };
+
+  const preview = (r, p) => {
+    const x = JSON.parse(JSON.stringify(r)), f = (x.focus && x.focus.length ? x.focus : AREAS.map(a => a.id));
+    x.phase = p; x.updated = new Date().toISOString(); delete x.done; delete x.options; delete x.next;
+    if (p === 'focus') { x.focus = []; delete x.areas; delete x.disk; delete x.figures; x.now = 'Choosing what to look at first.'; x.title = 'Mac cleanup'; }
+    if (p === 'audit') {
+      x.focus = f; delete x.disk; delete x.figures; x.now = 'Scanning launchd jobs and signatures…'; x.title = 'Auditing your Mac';
+      x.areas = f.map((id, i) => { const o = (r.areas || []).find(a => a.id === id) || {id}; return i < 2 ? {...o, state:'done'} : i === 2 ? {id, state:'running'} : {id, state:'pending'}; });
+    }
+    if (p === 'recommend') { x.focus = f; x.next = r.next; x.options = r.options; delete x.disk; x.now = 'Ranking what to do first.'; }
+    return x;
+  };
+
+  const ago = () => {
+    if (!R.updated) { $('ago').textContent = ''; return; }
+    const m = Math.round((Date.now() - new Date(R.updated)) / 60000);
+    $('ago').textContent = isNaN(m) ? '' : m < 1 ? 'updated just now' : m < 60 ? `updated ${m} min ago` : m < 1440 ? `updated ${Math.round(m / 60)} h ago` : `updated ${new Date(R.updated).toLocaleDateString()}`;
+  };
+
+  const draw = () => {
+    const phase = PHASES.some(p => p.id === R.phase) || R.phase === 'done' ? R.phase : 'focus';
+    const pi = phase === 'done' ? PHASES.length : PHASES.findIndex(p => p.id === phase);
+    const focus = R.focus || [], finished = phase === 'done';
+    const byId = Object.fromEntries((R.areas || []).map(a => [a.id, a]));
+    const checked = AREAS.filter(a => focus.includes(a.id) && (byId[a.id]?.state === 'done' || (pi > 1 && !byId[a.id]?.state)));
+    const running = AREAS.some(a => focus.includes(a.id) && byId[a.id]?.state === 'running');
+
+    $('title').textContent = R.title || 'Mac cleanup';
+    document.title = R.title || 'Mac cleanup report';
+    $('meta').textContent = R.meta || '';
+    $('now').textContent = R.now || '';
+    $('dot').className = finished ? 'dot still' : 'dot';
+    $('livetxt').textContent = finished ? 'Finished' : `Live · ${PHASES[pi].name}`;
+    ago();
+
+    // tally of findings by level
+    const cnt = {risk:0, warn:0, ok:0};
+    checked.forEach(a => (byId[a.id]?.items || []).forEach(i => cnt[lv(i.level)]++));
+    const tot = cnt.risk + cnt.warn + cnt.ok;
+    $('tally').innerHTML = tot ? [['risk','to act on'],['warn','worth a look'],['ok','fine']].filter(([k]) => cnt[k]).map(([k, t]) => `<span class="chip ${k === 'ok' ? '' : k}">${cnt[k]} ${t}</span>`).join('') : '';
+
+    const figs = R.figures || [];
+    $('figs').hidden = !figs.length;
+    $('figs').innerHTML = figs.map(f => `<div><dt>${e(f.label)}</dt><dd>${e(f.value)}${f.note ? `<small>${e(f.note)}</small>` : ''}</dd></div>`).join('');
+
+    // hero gauge
+    const d = R.disk, g = $('gauge');
+    if (d && d.total) {
+      const u = d.unit || 'GB', now = d.freeNow ?? d.freeBefore, won = Math.max(0, now - d.freeBefore);
+      g.innerHTML = ring([{v: d.total - now, color: 'var(--brown)'}, {v: won, color: 'url(#st)'}, {v: d.freeBefore, color: 'var(--free)'}], d.total) +
+        `<div class="mid"><span class="big" id="gbig"></span><span class="cap">${won ? `reclaimed · ${e(fmt(now))} ${e(u)} free` : `free of ${e(fmt(d.total))} ${e(u)}`}</span></div>`;
+      $('gkey').innerHTML = `<span><b style="background:var(--brown)"></b>Used</span>${won ? '<span><b style="background:var(--mag)"></b>Reclaimed</span>' : ''}<span><b style="background:var(--free);outline:1px solid var(--soft)"></b>Free</span>`;
+      countUp($('gbig'), won || now, won ? '+' : '', ' ' + u);
+    } else if (pi >= 1 && focus.length) {
+      const n = checked.length, of = focus.length;
+      const spin = running ? `<circle class="spin" cx="110" cy="110" r="86" style="stroke:var(--land);opacity:.7" stroke-dasharray="${C * .08} ${C}"></circle>` : '';
+      g.innerHTML = ring(tot && pi > 1 ? [{v: cnt.risk, color: 'var(--mag)'}, {v: cnt.warn, color: 'var(--brown)'}, {v: cnt.ok, color: 'var(--land)'}] : [{v: n, color: 'var(--mag)'}], tot && pi > 1 ? tot : of, spin) +
+        `<div class="mid"><span class="big">${tot && pi > 1 ? tot : `${n}/${of}`}</span><span class="cap">${tot && pi > 1 ? 'findings' : running ? 'areas checked, scanning' : 'areas checked'}</span></div>`;
+      $('gkey').innerHTML = tot && pi > 1 ? '<span><b style="background:var(--mag)"></b>Act on</span><span><b style="background:var(--brown)"></b>Worth a look</span><span><b style="background:var(--land);outline:1px solid var(--soft)"></b>Fine</span>' : '';
+    } else {
+      g.innerHTML = ring([], 1) + `<div class="mid"><span class="big">Ready</span><span class="cap">Pick the areas to check</span></div>`;
+      $('gkey').innerHTML = '';
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => g.querySelectorAll('.seg').forEach(c => c.setAttribute('stroke-dasharray', c.dataset.d))));
+
+    $('rail').innerHTML = PHASES.map((p, i) => `<li class="${i < pi ? 'past' : i === pi ? 'cur' : ''}"${i === pi ? ' aria-current="step"' : ''}>${e(p.name)}<span>${e(p.d)}</span></li>`).join('');
+
+    // area map
+    $('areas-lede').textContent = !focus.length ? 'Pick one or more areas to start. Everything below fills in as the audit runs.'
+      : pi === 1 ? `${checked.length} of ${focus.length} areas checked.` : `${focus.length} of ${AREAS.length} areas in scope.`;
+    $('map').innerHTML = AREAS.map(a => {
+      const on = focus.includes(a.id), x = byId[a.id] || {}, st = on ? (x.state || (pi > 1 ? 'done' : 'pending')) : 'off';
+      const chip = st === 'off' ? `<span class="chip ghost">${focus.length ? 'Not in scope' : 'Available'}</span>`
+        : st === 'pending' ? '<span class="chip ghost">Queued</span>'
+        : st === 'running' ? '<span class="chip ghost">Scanning</span>'
+        : `<span class="chip ${lv(x.status)}">${LBL[lv(x.status)]}</span>`;
+      const body = st === 'done'
+        ? `${x.summary ? `<p>${e(x.summary)}</p>` : ''}${(x.items || []).length ? `<ul>${x.items.map(i => `<li class="${lv(i.level)}">${e(i.text)}</li>`).join('')}</ul>` : ''}`
+        : `<p class="wait">${e(a.hint)}</p>`;
+      return `<article class="tile ${st}" aria-busy="${st === 'running'}"><header><h3>${e(a.name)}</h3>${chip}</header>${body}</article>`;
+    }).join('');
+
+    // disk detail
+    $('disk-sec').hidden = !(focus.includes('disk') || !focus.length);
+    if (d && d.total) {
+      const u = d.unit || 'GB', pct = v => (100 * v / d.total).toFixed(2) + '%', now = d.freeNow ?? d.freeBefore, won = Math.max(0, now - d.freeBefore);
+      const rec = (d.reclaimed || []).slice().sort((a, b) => b.size - a.size);
+      $('disk-lede').textContent = won ? `${fmt(won)} ${u} reclaimed; ${fmt(now)} ${u} free of ${fmt(d.total)} ${u}.` : `${fmt(d.freeBefore)} ${u} free of ${fmt(d.total)} ${u}.`;
+      $('disk').innerHTML = `
+        <div class="row"><span>Before</span><div class="bar" role="img" aria-label="Before: ${e(d.freeBefore)} ${e(u)} free"><i class="used" data-w="${pct(d.total - d.freeBefore)}"></i></div></div>
+        ${won ? `<div class="row"><span>Now</span><div class="bar" role="img" aria-label="Now: ${e(now)} ${e(u)} free"><i class="used" data-w="${pct(d.total - now)}"></i><i class="won" data-w="${pct(won)}"></i></div></div>` : ''}
+        ${rec.length ? `<div class="strip">${rec.map(r => `<div style="flex-grow:${Math.max(+r.size || 0, .5)}"><strong>${e(fmt(+r.size))} ${e(u)}</strong><span>${e(r.label)}</span></div>`).join('')}</div>` : ''}
+        ${d.note ? `<p class="note">${e(d.note)}</p>` : ''}`;
+      requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.bar i').forEach(i => { i.style.width = i.dataset.w; })));
+    } else {
+      $('disk-lede').textContent = '';
+      $('disk').innerHTML = blank(pi < 1 ? 'No measurements yet' : 'Measuring', pi < 1 ? 'Free space, caches and big folders appear here once the disk audit runs.' : 'Sizes appear as each folder is measured.');
+    }
+
+    // next steps
+    const nx = R.next || [], ticks = store.get('mac-cleanup-ticks', {});
+    $('next').innerHTML = nx.length ? nx.map((n, i) => {
+      const done = n.state === 'done' || ticks[n.text];
+      return `<div class="step ${n.when === 'later' ? 'later' : ''} ${n.state === 'doing' ? 'doing' : ''} ${done ? 'done' : ''}">
+        <input type="checkbox" id="tick-${i}" data-k="${e(n.text)}" ${done ? 'checked' : ''} ${n.state === 'done' ? 'disabled' : ''} aria-label="Mark done: ${e(n.text)}">
+        <div><h3>${e(n.text)}</h3>${n.why ? `<p>${e(n.why)}</p>` : ''}</div>
+        <div class="tags">${n.owner ? `<span class="chip safe">${e(n.owner)}</span>` : ''}${n.time ? `<b>${e(n.time)}</b>` : ''}${n.state === 'doing' ? '<span>In progress</span>' : ''}</div>
+        ${n.cmd ? `<div class="cmd"><code>${e(n.cmd)}</code><button type="button" id="copy-${i}" data-c="${i}">Copy</button></div>` : ''}
+      </div>`; }).join('')
+      : blank(pi < 2 ? 'Steps come after the audit' : 'Nothing left to do', pi < 2 ? 'Each step will say who does it, how long it takes, and the exact command.' : 'Every recommended step is done.');
+
+    // options with basket
+    const op = R.options || [], u = (d && d.unit) || 'GB';
+    $('opts').innerHTML = op.length
+      ? `<div class="opts">${op.map((o, i) => `
+          <label class="opt" for="opt-${i}">
+            <input type="checkbox" id="opt-${i}" data-o="${i}">
+            <div><h3>${e(o.item)}</h3>${o.why ? `<p>${e(o.why)}</p>` : ''}<p>${o.choices ? `${e(o.choices)} · ` : ''}<span class="pick">${e(o.pick || '')}</span></p></div>
+            <div class="side">${isFinite(+o.size) && o.size !== '' && o.size != null ? `<span class="size">${e(fmt(+o.size))} ${e(u)}</span>` : o.impact ? `<span class="size">${e(o.impact)}</span>` : ''}${SAFE[o.safety] ? `<span class="chip ${o.safety}">${SAFE[o.safety]}</span>` : ''}</div>
+          </label>`).join('')}</div>
+        <div class="basket" aria-live="polite"><div><strong id="bsum">Nothing selected</strong> <span id="bsub"></span></div><button type="button" id="bgo" disabled>Copy request for Claude</button></div>`
+      : blank('No open choices', pi < 2 ? 'Large or judgement-call items will be listed here with a recommendation.' : 'Everything found has a clear recommendation in the steps.');
+
+    const dn = R.done || [];
+    $('done').innerHTML = dn.length
+      ? `<ul class="donel">${dn.map(x => `<li>${e(x.text)}${x.detail ? `<small>${e(x.detail)}</small>` : ''}</li>`).join('')}</ul>`
+      : blank('Nothing changed yet', 'The audit only reads. Changes appear here once you approve them.');
+
+    if (R.footer) $('foot').textContent = R.footer;
+  };
+
+  const picked = () => [...document.querySelectorAll('.opt input:checked')].map(c => R.options[+c.dataset.o]);
+  const basket = () => {
+    const p = picked(), u = (R.disk && R.disk.unit) || 'GB', gb = p.reduce((s, o) => s + (isFinite(+o.size) ? +o.size : 0), 0);
+    if (!$('bsum')) return;
+    $('bsum').textContent = p.length ? `${p.length} selected` : 'Nothing selected';
+    $('bsub').textContent = p.length && gb ? `· up to ${fmt(gb)} ${u}` : p.length ? '' : '· tick the options you want';
+    $('bgo').disabled = !p.length;
+  };
+
+  document.addEventListener('change', ev => {
+    const c = ev.target.closest('.step input');
+    if (c) { const t = store.get('mac-cleanup-ticks', {}); if (c.checked) t[c.dataset.k] = 1; else delete t[c.dataset.k]; store.set('mac-cleanup-ticks', t); c.closest('.step').classList.toggle('done', c.checked); }
+    if (ev.target.closest('.opt input')) basket();
+  });
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('button[data-c], #bgo');
+    if (!b) return;
+    const u = (R.disk && R.disk.unit) || 'GB';
+    const text = b.id === 'bgo'
+      ? 'Please go ahead with these from the Mac cleanup report:\n' + picked().map(o => `- ${o.item}: ${o.pick || 'as recommended'}${isFinite(+o.size) && o.size != null ? ` (${fmt(+o.size)} ${u})` : ''}`).join('\n')
+      : R.next[+b.dataset.c].cmd;
+    const was = b.textContent;
+    try { await navigator.clipboard.writeText(text); b.textContent = b.id === 'bgo' ? 'Copied: paste it to Claude' : 'Copied'; }
+    catch { b.textContent = 'Copy blocked'; }
+    setTimeout(() => { b.textContent = was; }, 2200);
+  });
+
+  // theme toggle: follows the Mac until clicked, then remembers the choice
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>';
+  const sys = matchMedia('(prefers-color-scheme: dark)');
+  const theme = () => {
+    const t = store.get('mac-cleanup-theme', null), dark = t ? t === 'dark' : sys.matches;
+    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    $('theme').innerHTML = dark ? SUN : MOON;
+    $('theme').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    $('theme').title = dark ? 'Light mode' : 'Dark mode';
+  };
+  $('theme').addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : sys.matches;
+    store.set('mac-cleanup-theme', dark ? 'light' : 'dark'); theme();
+  });
+  sys.addEventListener('change', theme);
+  theme();
+
+  let base = {};
+  const route = () => {
+    const h = location.hash.startsWith('#preview-') ? location.hash.slice(9) : '';
+    R = ['focus', 'audit', 'recommend'].includes(h) ? preview(base, h) : base;
+    draw(); basket();
+  };
+  addEventListener('hashchange', route);
+  setInterval(ago, 30000);
+
+  let inline = {};
+  try { inline = JSON.parse($('report-data').textContent); } catch {}
+  fetch('report.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(x => { base = x; route(); }, () => { base = inline; route(); });
+}
+</script>
+</body>
+</html>
