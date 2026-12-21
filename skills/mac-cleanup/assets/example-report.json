@@ -1,0 +1,164 @@
+{
+ "title": "64 GB back, two choices left",
+ "meta": "Example data · macOS · four areas",
+ "updated": "2026-12-17T19:35:28-08:00",
+ "phase": "act",
+ "now": "Clearing approved caches.",
+ "focus": [
+  "security",
+  "packages",
+  "upgrades",
+  "disk"
+ ],
+ "figures": [
+  {
+   "label": "Free space",
+   "value": "142 → 206 GB",
+   "note": "+64 GB"
+  },
+  {
+   "label": "Removed",
+   "value": "9 formulae, 3 casks"
+  },
+  {
+   "label": "Still open",
+   "value": "3 steps"
+  }
+ ],
+ "areas": [
+  {
+   "id": "security",
+   "state": "done",
+   "status": "warn",
+   "summary": "Nothing malicious; the firewall is off.",
+   "items": [
+    {
+     "text": "Firewall is off",
+     "level": "warn"
+    },
+    {
+     "text": "SIP, Gatekeeper and FileVault on",
+     "level": "ok"
+    }
+   ]
+  },
+  {
+   "id": "packages",
+   "state": "done",
+   "status": "warn",
+   "summary": "Two Node version managers installed.",
+   "items": [
+    {
+     "text": "nvm and fnm both on PATH",
+     "level": "warn"
+    },
+    {
+     "text": "3 casks whose app was deleted",
+     "level": "warn"
+    }
+   ]
+  },
+  {
+   "id": "upgrades",
+   "state": "done",
+   "status": "ok",
+   "summary": "7 formulae outdated; macOS current.",
+   "items": [
+    {
+     "text": "brew: 7 formulae, 1 cask",
+     "level": "warn"
+    }
+   ]
+  },
+  {
+   "id": "disk",
+   "state": "running"
+  }
+ ],
+ "disk": {
+  "total": 494,
+  "freeBefore": 142,
+  "freeNow": 206,
+  "unit": "GB",
+  "reclaimed": [
+   {
+    "label": "Xcode DerivedData",
+    "size": 31
+   },
+   {
+    "label": "Docker images",
+    "size": 14
+   },
+   {
+    "label": "npm + pip caches",
+    "size": 9
+   },
+   {
+    "label": "Old simulators",
+    "size": 7
+   },
+   {
+    "label": "Trash",
+    "size": 3
+   }
+  ]
+ },
+ "next": [
+  {
+   "text": "Turn on the firewall",
+   "why": "Blocks unsolicited inbound connections.",
+   "cmd": "sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on",
+   "time": "1 min",
+   "when": "now",
+   "owner": "You"
+  },
+  {
+   "text": "Clear pip and npm caches",
+   "time": "1 min",
+   "when": "now",
+   "owner": "Claude",
+   "state": "doing"
+  },
+  {
+   "text": "Remove fnm",
+   "why": "nvm stays as the one Node manager.",
+   "time": "2 min",
+   "when": "now",
+   "owner": "Claude",
+   "state": "done"
+  }
+ ],
+ "options": [
+  {
+   "item": "Downloads folder",
+   "why": "Mostly installers and disk images.",
+   "size": 18,
+   "safety": "check",
+   "choices": "Review by size · leave",
+   "pick": "Review the biggest files"
+  },
+  {
+   "item": "Xcode device support files",
+   "why": "Re-downloaded when a device connects.",
+   "size": 6.2,
+   "safety": "safe",
+   "choices": "Delete · keep",
+   "pick": "Delete"
+  },
+  {
+   "item": "Remote-support agent",
+   "why": "Installed before the current owner; persistent root access.",
+   "impact": "Security",
+   "safety": "admin",
+   "choices": "Ask the admin · keep",
+   "pick": "Ask the admin"
+  }
+ ],
+ "done": [
+  {
+   "text": "Cleared Xcode DerivedData and old simulators",
+   "detail": "38 GB"
+  }
+ ],
+ "footer": "Example data for the mac-cleanup report template."
+}
