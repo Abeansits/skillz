@@ -25,7 +25,7 @@ description: When to use it, in one line.
 | [be-delusional](skills/be-delusional/SKILL.md) | Turn a modest ask into an ambitious one: aim for the version people remember, with a guardrail and an honest fallback. |
 | [codebase-entropy-reduction](skills/codebase-entropy-reduction/SKILL.md) | Long-running /goal prompt that systematically refactors a codebase toward single sources of truth, deep modules, and enforced architecture. |
 | [design-grok-bot](skills/design-grok-bot/SKILL.md) | Design and create a new Grok Bot: pin one job, ask a few preferences, write the persona, then verify the live profile. |
-| [domain-nuance](skills/domain-nuance/SKILL.md) | When a craft request is vague, load one matching domain file and ask one clarifying question with 2–4 concrete options. |
+| [domain-nuance](skills/domain-nuance/SKILL.md) | When a craft request is vague, load one matching domain file and ask one clarifying question with 2–4 symptoms to choose from, each tied to its craft term. |
 | [mac-cleanup](skills/mac-cleanup/SKILL.md) | Guided macOS maintenance: ask which areas matter, run a read-only audit (disk, startup items, unused packages, upgrades, suspicious software), recommend ranked next steps, act only on approval. |
 | [one-more](skills/one-more/SKILL.md) | Game design: find the moment that makes someone want another turn, change one cause, and replay it to check. Includes a fair two-build comparison protocol. |
 | [prove-service-live](skills/prove-service-live/SKILL.md) | Before claiming a service is live, probe the process that should be serving — a green build is not enough. |
