@@ -5,10 +5,10 @@ Use this file to turn a vague feel/look/perf complaint into the 2–4 real craft
 ## Vague Ask → Concrete Craft Options
 
 ### "feels floaty" / "moon gravity" / "jumps hang in the air"
-- **Asymmetric fall gravity** — fall gravity heavier than rise gravity (often ~1.5–2.5x rise); removes moon-like float without making jumps feel heavy.
+- **Asymmetric fall gravity** — increase gravity only on the way down for a quicker landing. The peak stays the same, but less airtime means less distance at the same horizontal speed.
 - **Variable jump height** — releasing jump early cuts upward velocity; short taps vs full holds, so the player controls airtime instead of floating through one fixed arc.
 - **Terminal velocity** — cap fall speed; uncapped acceleration on long falls, or a very low cap, both distort how weighty the character feels.
-- **Apex hang** — near the jump apex, dip gravity slightly and *increase* horizontal acceleration/air control; gives a brief moment of precise steering at the top, the classic crisp platformer feel. Reducing air control there makes jumps feel more sluggish.
+- **Apex hang** — ease gravity near the peak to give players more time to steer. Shorten this window if the jump seems to stall at the top. Tune air control separately.
 
 ### "controls miss inputs" / "feel unresponsive" / "I pressed jump and fell"
 - **Coyote time** — lets a jump still fire ~80–120 ms after walking off a ledge; fixes "I pressed jump but fell" misses.
@@ -75,7 +75,7 @@ Use this file to turn a vague feel/look/perf complaint into the 2–4 real craft
 - **Frame pacing** — consistency of frame times; uneven pacing feels worse than a lower steady FPS.
 
 ## Anti-Patterns to Catch
-- Treating "floaty" as "increase gravity" only — that shortens jumps and changes level design; fix float with asymmetric fall gravity, variable jump height, and apex hang, and fix missed inputs with coyote time and buffering, none of which change jump reach.
+- Assuming a jump still clears the same gaps after tuning it. Gravity, apex hang and jump release can change the arc. Coyote time can extend reach by letting players take off beyond the ledge. Replay short taps and full holds across the longest required gap at the same approach speed, then test late presses separately.
 - Adding constant screen shake or hitstop to every hit — without trauma decay or per-hit scaling it becomes nauseating and masks timing.
 - Fixing "stutters" by lowering graphics settings when the cause is shader compilation or GC spikes — profile frame times first and separate average FPS from 1% lows.
 - Swapping animation clips with hard cuts or long crossfades instead of blend trees/inertialization, which makes transitions pop or go mushy.
