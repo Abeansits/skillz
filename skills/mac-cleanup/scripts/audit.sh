@@ -10,6 +10,7 @@
 # Compatible with the stock /bin/bash 3.2 on macOS (no associative arrays).
 
 export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1 LC_ALL=C
+HERE=$(cd "$(dirname "$0")" && pwd)
 AREAS=""; DEEP=0
 for a in "$@"; do
   case "$a" in
@@ -22,6 +23,8 @@ done
 [ -z "$AREAS" ] && AREAS="security startup packages upgrades disk"
 
 has() { command -v "$1" >/dev/null 2>&1; }
+# /usr/bin/python3 is a stub that opens an install dialog without developer tools
+real_python() { has python3 && { [ "$(command -v python3)" != /usr/bin/python3 ] || xcode-select -p >/dev/null 2>&1; }; }
 hdr() { printf '\n==================== %s ====================\n' "$1"; }
 sub() { printf '\n--- %s ---\n' "$1"; }
 # Run a command with a time limit (seconds) without needing GNU timeout.
@@ -61,6 +64,10 @@ area_security() {
     for f in "$d"/*.plist; do
       [ -e "$f" ] || continue
       case "$(basename "$f")" in com.apple.*) continue ;; esac
+      # Google's updater leaves empty plists behind on purpose: nothing runs
+      if [ -r "$f" ] && ! plutil -convert xml1 -o - "$f" 2>/dev/null | grep -q '<key>'; then
+        echo "$f | (empty plist: runs nothing, ignore)"; continue
+      fi
       prog=$(plist_prog "$f")
       case "$prog" in
         UNREADABLE) s="(plist root-only: read with sudo)" ;;
@@ -176,8 +183,9 @@ print(a[0] if a else "")' 2>/dev/null)
   sub "Shell rc lines that source/eval managers (to update when removing one)"
   grep -n -E 'nvm|nodenv|pyenv|rbenv|asdf|volta|fnm|mise|conda|sdkman' "$HOME/.zshrc" "$HOME/.zprofile" "$HOME/.zshenv" "$HOME/.bashrc" "$HOME/.bash_profile" 2>/dev/null
 
-  sub "Dead PATH entries in a fresh login shell (dir does not exist)"
-  env -i HOME="$HOME" TERM=xterm USER="$USER" zsh -lic 'for d in "${(@s.:.)PATH}"; do if [ -z "$d" ]; then echo "(EMPTY entry: means current dir, remove the stray colon)"; elif [ ! -d "$d" ]; then echo "$d"; fi; done' 2>/dev/null | grep -v '^$' | sort -u
+  sub "Dead PATH entries in a fresh login shell (dir does not exist; system-owned ones left out)"
+  env -i HOME="$HOME" TERM=xterm USER="$USER" zsh -lic 'for d in "${(@s.:.)PATH}"; do if [ -z "$d" ]; then echo "(EMPTY entry: means current dir, remove the stray colon)"; elif [ ! -d "$d" ]; then echo "$d"; fi; done' 2>/dev/null \
+    | grep -v '^$' | grep -vxF -f <(cat /etc/paths /etc/paths.d/* 2>/dev/null | grep .) | sort -u
 }
 
 # ---------------------------------------------------------------- upgrades
@@ -199,37 +207,43 @@ for t in json.load(sys.stdin):
 }
 
 # ---------------------------------------------------------------- disk
+# du several folders at once; paths on stdin, one per line
+du_all() { tr '\n' '\0' | xargs -0 -n 1 -P 4 du -sh 2>/dev/null | sort -h -r; }
+
 area_disk() {
   hdr "DISK"
-  df -h / | awk 'NR==2{print "Boot volume: "$4" free of "$2" ("$5" used)"}'
-  sub "Known caches & heavy dirs (size | path) - all rebuildable unless noted"
-  for p in "$HOME/Library/Caches" "$HOME/.cache" "$HOME/.cache/huggingface" "$HOME/.cache/uv" "$HOME/.cache/pip" \
-           "$HOME/.npm" "$HOME/Library/pnpm/store" "$HOME/.local/share/pnpm/store" "$HOME/.yarn/berry/cache" "$HOME/Library/Caches/Yarn" \
+  # "/" is the small sealed system volume, so its "used" figure is misleading
+  local vol=/System/Volumes/Data; [ -d "$vol" ] || vol=/
+  df -h "$vol" | awk 'NR==2{print "Data volume: "$4" free of "$2" ("$5" full)"}'
+
+  if real_python; then
+    limit 170 python3 -I "$HERE/space.py"
+  else
+    sub "Big files anywhere in home"
+    echo "(skipped: python3 is not installed. Use --deep, and find large files by hand)"
+  fi
+
+  sub "Known caches & heavy dirs (size | path): mostly rebuildable, sizes ignore shared storage"
+  for p in "$HOME/Library/Caches" "$HOME/.cache/uv" "$HOME/.cache/pip" \
+           "$HOME/.npm/_cacache" "$HOME/.npm/_npx" "$HOME/Library/pnpm/store" "$HOME/.local/share/pnpm/store" "$HOME/.yarn/berry/cache" \
            "$HOME/.bun/install/cache" "$HOME/.gradle/caches" "$HOME/.m2/repository" "$HOME/.cargo/registry" "$HOME/go/pkg/mod" \
-           "$HOME/Library/Caches/Homebrew" "$HOME/Library/Developer/Xcode/DerivedData" "$HOME/Library/Developer/Xcode/Archives" \
+           "$HOME/Library/Developer/Xcode/DerivedData" "$HOME/Library/Developer/Xcode/Archives" \
            "$HOME/Library/Developer/Xcode/iOS DeviceSupport" "$HOME/Library/Developer/CoreSimulator" \
            "$HOME/.ollama" "$HOME/.lmstudio" "$HOME/Library/Containers/com.docker.docker" "$HOME/.orbstack" \
            "$HOME/.local/share/mise" "$HOME/.Trash" "$HOME/Downloads" "$HOME/Library/Application Support/MobileSync/Backup"; do
-    size_of "$p"
-  done | sort -h -r
+    [ -e "$p" ] && echo "$p"
+  done | du_all
 
   if [ -d "$HOME/Library/pnpm/store" ]; then sub "pnpm store by format (v3=pnpm<=9, v10=pnpm 10, v11=pnpm 11+)"; for s in "$HOME"/Library/pnpm/store/v*; do size_of "$s"; done; fi
-  if [ -d "$HOME/.cache/huggingface/hub" ]; then
-    sub "Hugging Face models (size | last access | repo)"
-    for m in "$HOME"/.cache/huggingface/hub/models--*; do
-      [ -d "$m" ] || continue
-      printf '%s\t%s\t%s\n' "$(size_of "$m" | cut -f1)" "$(stat -f '%Sa' -t '%Y-%m-%d' "$m")" "${m##*/models--}"
-    done | sort -h -r | head -15
-  fi
   has ollama && { sub "Ollama models"; limit 20 ollama list; }
   if has docker && docker info >/dev/null 2>&1; then sub "Docker"; docker system df; else sub "Docker"; echo "(not running or not installed)"; fi
   has tmutil && { sub "Local Time Machine snapshots"; tmutil listlocalsnapshots / 2>/dev/null | tail -n +2 | wc -l | sed 's/^ */count: /'; }
 
   if [ $DEEP -eq 1 ]; then
     sub "Top-level folders in \$HOME by size (deep mode, may take minutes)"
-    for d in "$HOME"/* "$HOME"/.[!.]*; do [ -d "$d" ] && [ ! -L "$d" ] && size_of "$d"; done | sort -h -r | head -20
+    for d in "$HOME"/* "$HOME"/.[!.]*; do [ -d "$d" ] && [ ! -L "$d" ] && echo "$d"; done | du_all | head -20
   else
-    echo; echo "(run with --deep to size every top-level folder in \$HOME)"
+    echo; echo "(--deep also sizes every top-level folder in \$HOME, for space held by many small files)"
   fi
 }
 

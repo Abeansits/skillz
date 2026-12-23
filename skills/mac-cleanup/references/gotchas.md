@@ -17,6 +17,30 @@ cost a round-trip before; the fix is in bold.
   server; a skill may call a binary. Before removing anything, grep for its name in
   `~/.claude`, `~/.codex`, shell rc files, LaunchAgents, and the person's projects.
 
+## Disk space
+
+- **`du` overstates shared files.** APFS clones and hard links are counted in full
+  every time. Two copies of a game, container disks made from one image, or uv's cache
+  and the environments built from it can look like tens of GB and free almost
+  nothing. **Use `space.py --check`** and quote `frees>=`. Files shared only within the
+  folder count as 0 there, so deleting the whole set can free more than it says.
+- **`df /` shows the sealed system volume.** Its "used" percentage can say 9% on a
+  nearly full disk. Read `/System/Volumes/Data`.
+- **The Hugging Face cache can share one blob store.** With `hub/blobs`, a model folder
+  holds only links, so `du` shows megabytes for a 100 GB model. Deleting that folder
+  alone can leave the data behind. Use `hf cache rm model/<org>/<name>`, then confirm
+  that free space went up.
+- **A folder's access time is not its files' access time.** Listing a folder updates
+  it. Judge by the newest access time among the big files inside.
+- **An unfinished download can be sparse**: 5 GB on paper, 0.3 GB on disk.
+- **Render output and proxies may be live.** Check for a running encoder before
+  calling old rounds disposable.
+- **`~/.npm/_npx` holds tools that running MCP servers may use.** `npm cache clean
+  --force` clears only `_cacache`, which is the safe part.
+- **Personal records are not clutter.** Large folders of family, legal, medical or work
+  documents can turn up in the search. Don't suggest deleting them, and don't put their
+  names in the report.
+
 ## Homebrew
 
 - **Untrusted taps hide formulae.** Newer Homebrew refuses to load formulae from
@@ -59,7 +83,8 @@ Back up each config next to the original (`<file>.bak-<reason>`) before editing.
   Usually caused by `export PATH="$PATH:$UNSET_VAR"`. Find it with
   `echo "$PATH" | tr ':' '\n' | grep -n '^$'` and fix the line that appends it.
 - Entries a fresh **login** shell shows from `/etc/paths.d` or macOS itself
-  (`/var/run/com.apple.security.cryptexd/...`) are system-owned; leave them.
+  (`/var/run/com.apple.security.cryptexd/...`) are system-owned; leave them. The
+  audit already hides them.
 - When verifying PATH changes, test a clean login shell
   (`env -i HOME=$HOME TERM=xterm zsh -lic ...`): the agent's own environment
   still carries the old PATH it started with.
@@ -116,6 +141,8 @@ Back up each config next to the original (`<file>.bak-<reason>`) before editing.
   `com.example.*`, is worth one question. It is often the user's own build or a
   new product, so ask before calling it malicious. Check `codesign -dvv`,
   `spctl -a -vv`, and the copyright string in Info.plist.
+- **Empty plists are not orphans.** Google's updater leaves
+  `com.google.keystone.*.plist` files with no content; they run nothing.
 - **Orphaned launchd plists** (program path missing) are safe to remove, but root
   ones need sudo.
 

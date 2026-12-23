@@ -23,7 +23,11 @@ the script printed.
 has a phase rail (focus, audit, recommend, act, verify) and a map of the five
 areas that fills in as each one is checked. It also shows disk space before and
 after, next steps the person can tick off, open options and a done list. Every
-section has a designed empty state, so **start it in step 1** and keep it current:
+section has a designed empty state.
+
+**Use it when it earns its keep**: several areas, or more than about five things to
+choose between. For a small job (one area, a couple of caches) skip it and list the
+findings in chat. If you do use it, start it in step 1 and keep it current:
 
 - The page reads `report.json` beside it. If it can't fetch that (opened as a
   local file), it uses the inline `<script id="report-data">` block. The schema
@@ -60,20 +64,27 @@ Unless the request already names the areas, ask with one multi-select question:
 
 If they pick everything, that's fine. Also ask who manages this Mac (them, a
 company, someone else) if `profiles status` doesn't already make that clear. It
-changes what you may remove (see gotchas). Start the live report with
-`phase: "focus"` and the chosen `focus` areas.
+changes what you may remove (see gotchas). If you are using the live report, start it
+now with `phase: "focus"` and the chosen `focus` areas.
 
 ## 2. Audit (read-only)
 
-Set `phase: "audit"` and run the bundled script for the chosen areas (one area
-at a time if you want the report's map to fill in live):
+Run the bundled script for the chosen areas. The areas are independent, so run them
+as separate commands in parallel: it is faster and fills in the report's map live
+(`phase: "audit"`).
 
 ```bash
 bash <skill-dir>/scripts/audit.sh security startup packages upgrades disk   # or a subset; no args = all
 bash <skill-dir>/scripts/audit.sh disk --deep    # also sizes every top-level folder in $HOME (slow: run in background)
+python3 -I <skill-dir>/scripts/space.py --check PATH...   # real space, last use and open files for specific folders
 ```
 
-The script never changes anything. Treat its output as leads, not verdicts, and
+The disk area searches all of `$HOME` for files over 100 MB and unfinished
+downloads, not only the usual cache folders, because models and build output often
+sit in project folders. It skips cloud drives, photo libraries and other apps'
+sandboxed data. If it prints `NOT SEARCHED`, size those folders yourself.
+
+The scripts never change anything. Treat their output as leads, not verdicts, and
 dig into whatever deserves it with your own commands, e.g.:
 - `codesign -dvv` / `spctl -a -vv` on an unexpected app
 - `cat` a LaunchAgent plist
@@ -91,6 +102,16 @@ extensions, kernel/system extensions (`systemextensionsctl list`), `crontab -l`,
 SSH keys in `~/.ssh`.
 
 ## 3. Recommend
+
+**Check every deletion you are about to suggest** with `space.py --check`:
+
+- `frees>=` is what you will get back at minimum; `size` is the most. When they
+  differ, storage is shared (clones, hard links). Quote the lower number, or say why
+  the real one is higher.
+- `IN USE` or `WRITTEN IN LAST 24H` means leave it off the list, or say plainly that
+  something is using it. Check sibling folders of the same project too.
+- `opened` is a hint, not proof. Search the person's projects for the folder or
+  model name before calling it unused.
 
 Lead with the single most important action. Then group findings so the person
 can approve them in batches:
@@ -112,18 +133,23 @@ accessed today). It shows you looked, and it prevents a bad deletion. Keep each
 list to about five items and split it if it's longer. Be specific about time
 ("~2 min") and space ("frees ~10 GB").
 
-Update the live report: `phase: "recommend"`, fill `next` and `options`.
+If you are using the live report, set `phase: "recommend"` and fill `next` and `options`.
 
 ## 4. Act on approval only
 
-Set `phase: "act"`. As each step starts and finishes, update its `state`, and
-add finished work to `done`.
+In the live report, set `phase: "act"`, update each step's `state` as it starts and
+finishes, and add finished work to `done`.
 
 - Do exactly the approved items. If a related cleanup turns up (another dead PATH
   line next to the approved one), it's fine to include it when it's equally
   safe, and say so.
-- **Prefer reversible moves**: Trash over `rm -rf`, move plists aside, back up
+- **Match the method to the item.** Things that can be downloaded or rebuilt
+  (caches, models, build output): delete directly once approved, since the Trash frees
+  nothing until it is emptied. Say it is permanent when you ask. Everything else
+  (documents, projects, app data, plists): move to the Trash or aside, and back up
   configs to `<file>.bak-<reason>` before editing.
+- **Look again right before deleting**: list the folder and re-run `space.py --check`.
+  Stop if it holds anything the person was not told about, or is now in use.
 - **Before uninstalling a tool, find what points at it**: agent hooks,
   LaunchAgents, rc files, other configs (checklist in gotchas). A dangling hook can
   break every agent session.
@@ -141,7 +167,8 @@ add finished work to `done`.
 ## 5. Verify and close
 
 Re-check each change: the tool is gone, the shell still starts, versions
-resolve in a project folder, and free space before → after. Set the report to
+resolve in a project folder, and free space before → after (read it from
+`/System/Volumes/Data`, not `/`). If there is a live report, set it to
 `phase: "verify"` while checking, then `"done"` with the final `figures`, `disk`
 numbers and any steps still open for the person. Then finish with a short checklist of what's done, what's still open
 (with the exact command or setting), and one concrete next step.
