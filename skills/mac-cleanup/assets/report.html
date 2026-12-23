@@ -36,10 +36,17 @@ p,dl,dd,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
 .state.live i{animation:pulse 1.6s ease-in-out infinite}
 .state.still i{background:none;border:2px solid var(--ink)}
 @keyframes pulse{50%{opacity:.25}}
-.rail{display:flex;gap:18px;margin-left:auto;color:var(--soft)}
-.rail li{padding-block:4px;border-block:3px solid transparent}
+.rail{display:flex;color:var(--soft)}
+.rail li{display:flex;align-items:center;gap:7px;position:relative}
+.rail li+li::before{content:"";width:20px;height:2px;background:var(--shore);margin-inline:10px 3px}
+.rail i{flex:none;width:17px;height:17px;border:2px solid var(--shore);border-radius:50%;display:grid;place-items:center}
 .rail .past{color:var(--ink)}
-.rail .cur{color:var(--ink);font-weight:600;border-bottom-color:var(--mag)}
+.rail .past i{background:var(--ink);border-color:var(--ink)}
+.rail .past i::after{content:"";width:8px;height:4px;border:solid var(--sea);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.rail .cur{color:var(--ink);font-weight:600}
+.rail .cur i{border:5px solid var(--mag);background:var(--page)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#ago{margin-right:auto}
 .intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 56px;margin-block:clamp(28px,4vw,48px) clamp(24px,3vw,36px)}
 .now{font-size:19px;margin-top:12px;max-width:54ch}
 .figs{display:flex;flex-wrap:wrap;gap:12px 36px}
@@ -146,7 +153,8 @@ footer{padding-block:24px 36px;font-size:15px;color:var(--soft)}
 .ask #go{background:var(--mag);border-color:var(--mag);color:var(--onmag)}
 .ask :focus-visible{outline-color:var(--page)}
 
-@media(max-width:760px){.rail{order:3;width:100%;margin:0;justify-content:space-between;gap:8px;font-size:14px}#ago{order:2;width:100%;margin-top:-12px}.theme{margin-left:auto}.plots{height:440px}.strip{height:52px}.area{grid-template-columns:minmax(0,1fr)}.survey{grid-template-columns:minmax(0,1fr)}.survey div{min-height:0}}
+@media(max-width:1000px){.rail{order:3;width:100%}}
+@media(max-width:760px){.rail{font-size:14px}.rail li{flex:1;flex-direction:column;gap:4px;text-align:center}.rail li+li::before{position:absolute;top:8px;left:calc(-50% + 13px);right:calc(50% + 13px);width:auto;margin:0}#ago{order:2;width:100%;margin-top:-12px}.theme{margin-left:auto}.plots{height:440px}.strip{height:52px}.area{grid-template-columns:minmax(0,1fr)}.survey{grid-template-columns:minmax(0,1fr)}.survey div{min-height:0}}
 @media(max-width:520px){.item{grid-template-columns:26px minmax(0,1fr);padding-inline:6px}.side{grid-column:2;text-align:left;display:flex;gap:12px;align-items:baseline}.area,.donel li{padding-inline:6px}.donel li{flex-wrap:wrap;gap:2px 20px}body.picking{padding-bottom:140px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -195,7 +203,7 @@ footer{padding-block:24px 36px;font-size:15px;color:var(--soft)}
 <header class="hero"><div class="wrap">
   <div class="bar">
     <span class="state" id="state"></span><span id="ago"></span>
-    <ol class="rail" id="rail" aria-label="Phases"></ol>
+    <ol class="rail" id="rail" aria-label="Progress"></ol>
     <button type="button" class="theme" id="theme"></button>
   </div>
   <div class="intro">
@@ -241,7 +249,7 @@ footer{padding-block:24px 36px;font-size:15px;color:var(--soft)}
     {id:'disk', name:'Disk space', hint:'Models, caches, build output, unfinished downloads'}
   ];
   const PHASES = ['focus', 'audit', 'recommend', 'act', 'verify'];
-  const PNAME = {focus:'Focus', audit:'Audit', recommend:'Choose', act:'Act', verify:'Verify'};
+  const PNAME = {focus:'Pick areas', audit:'Audit', recommend:'Choose', act:'Clean up', verify:'Check'};
   const STATE = {focus:'Choosing areas', audit:'Audit running', recommend:'Your turn to choose', act:'Making approved changes', verify:'Checking the result', done:'Finished'};
   const SAFE = {safe:'Safe to remove', check:'Check first', admin:'Needs admin', readonly:'Read-only'};
   const $ = id => document.getElementById(id);
@@ -382,7 +390,8 @@ footer{padding-block:24px 36px;font-size:15px;color:var(--soft)}
     const tail = ph !== 'done' ? '' : op.length || open ? `, ${[op.length && `${plural(op.length, 'choice')}`, open && plural(open, 'step')].filter(Boolean).join(' and ')} still open` : ', nothing left to do';
     $('state').className = 'state ' + (ph === 'done' ? 'still' : ph === 'recommend' || ph === 'focus' ? '' : 'live');
     $('state').innerHTML = `<i></i>${STATE[ph]}${tail}`;
-    $('rail').innerHTML = PHASES.map((p, i) => `<li class="${i < pi ? 'past' : i === pi ? 'cur' : ''}"${i === pi ? ' aria-current="step"' : ''}>${PNAME[p]}</li>`).join('');
+    $('rail').hidden = ph === 'done'; // the state line already says it is finished
+    $('rail').innerHTML = PHASES.map((p, i) => `<li class="${i < pi ? 'past' : i === pi ? 'cur' : ''}"${i === pi ? ' aria-current="step"' : ''}><i></i>${PNAME[p]}${i < pi ? '<span class="sr"> (done)</span>' : ''}</li>`).join('');
     $('figs').innerHTML = (R.figures || []).map(f => `<div><dt>${e(f.label)}</dt><dd class="num">${e(f.value)}${f.note ? `<small>${e(f.note)}</small>` : ''}</dd></div>`).join('');
     ago();
     drawOptions();
