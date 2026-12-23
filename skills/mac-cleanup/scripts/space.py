@@ -3,6 +3,7 @@
 
   space.py                 find big and unfinished files anywhere in $HOME
   space.py --check PATH... size up specific folders before recommending them
+  space.py --repos         find git worktrees and extra checkouts of the same repo
 
 Why not just `du`: APFS clones and hard links share storage, so du can report
 gigabytes that deleting a folder would not give back. "frees" below is the sum
@@ -237,9 +238,185 @@ def hub_models():
     return {k: g for k, g in models.items() if g.size > 50 * 2**20}
 
 
+# Ignored by git and brought back by the next build or install. Anything else that is
+# ignored (data, renders, .env files) would be lost, and git gives no warning about it.
+REBUILDABLE = {"node_modules", "build", "dist", "out", "target", "deriveddata", "pods", "vendor", "coverage",
+               ".build", ".swiftpm", ".next", ".turbo", ".vite", ".cache", ".parcel-cache", ".gradle", ".venv", "venv",
+               "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache", ".ds_store", "tmp", "log", "logs",
+               ".bundle", "xcuserdata", "test-results", "playwright-report", ".astro", ".svelte-kit", ".wrangler", ".eslintcache"}
+# Finder previews and Spotlight open files briefly; that is not someone using the folder.
+PASSIVE = {"FontThumbnailExtension", "ThumbnailsAgent", "quicklookd", "mds", "mds_stores", "mdworker", "mdworker_shared"}
+
+
+def git(path, *args):
+    """Output of a git command, or None if it failed. Takes no locks, runs no hooks."""
+    env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-C", path, *args],
+                           capture_output=True, timeout=45, env=env)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return p.stdout.decode(errors="replace") if p.returncode == 0 else None
+
+
+def count(out):
+    return None if out is None else len(out.splitlines())
+
+
+def find_checkouts():
+    """Every folder in $HOME with a .git, leaving out package caches and submodules."""
+    skip = [os.path.join(HOME, d) for d in ("Library", ".Trash", ".cache", ".cargo", ".npm")]
+    tops = [e.path for e in os.scandir(HOME) if e.is_dir(follow_symlinks=False) and e.path not in skip]
+    units = []
+    for top in tops:
+        try:
+            units += [e.path for e in os.scandir(top) if e.is_dir(follow_symlinks=False)]
+        except OSError:
+            pass
+    units = [u for u in units if os.path.basename(u) != ".git"]
+    found = {t for t in tops if os.path.lexists(os.path.join(t, ".git"))}
+    end, missed = time.time() + BUDGET, []
+
+    def run(unit):
+        try:
+            return subprocess.run(["find", "-x", unit, "(", "-name", "node_modules", "-o", "-name", ".venv",
+                                   "-o", "-name", "DerivedData", ")", "-prune", "-o", "-name", ".git",
+                                   "-prune", "-print0"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                  timeout=max(1, end - time.time())).stdout
+        except subprocess.TimeoutExpired:
+            missed.append(unit)
+            return b""
+
+    with cf.ThreadPoolExecutor(4) as pool:
+        for out in pool.map(run, units):
+            found |= {os.path.dirname(os.fsdecode(p)) for p in out.split(b"\0") if p}
+    return found, missed
+
+
+def inspect(path, linked, locked, opened, others):
+    """What would be lost if this checkout went away."""
+    g = Group()
+    for root, dirs, files in os.walk(path):
+        dirs[:] = [d for d in dirs if os.path.join(root, d) not in others]  # nested worktrees count once
+        for f in files:
+            g.add(os.path.join(root, f))
+    status = git(path, "status", "--porcelain", "--ignored")
+    lines = (status or "").splitlines()
+    changed = sum(not x.startswith("!!") for x in lines)
+    ignored = [x[3:].strip('"').rstrip("/") for x in lines if x.startswith("!!")]
+    local = [x for x in ignored if os.path.realpath(os.path.join(path, x)) not in others
+             and not (os.path.basename(x).lower() in REBUILDABLE or x.endswith((".log", ".pyc", ".tsbuildinfo")))]
+    # Removing a worktree keeps its branch in the main repo; removing a clone loses every branch.
+    detached = git(path, "symbolic-ref", "-q", "HEAD") is None
+    unpushed = count(git(path, "log", "--oneline", *(["HEAD"] if linked else ["HEAD", "--branches"]), "--not", "--remotes"))
+    stashes = 0 if linked else count(git(path, "stash", "list"))
+    using = [u for u in users_of(path, opened) if u not in PASSIVE]
+    why = []
+    if status is None or unpushed is None or stashes is None:
+        why.append("git could not read it: check by hand")
+    if using:
+        why.append("in use by " + ", ".join(using[:3]))
+    if locked:
+        why.append("locked")
+    if changed:
+        why.append(f"{changed} uncommitted changes")
+    if unpushed:
+        kept = linked and not detached
+        why.append(f"{unpushed} unpushed commits" + (" (branch stays in the main repo)" if kept else ""))
+    if stashes:
+        why.append(f"{stashes} stashes")
+    if local:
+        more = f" and {len(local) - 3} more" if len(local) > 3 else ""
+        why.append("files git ignores: " + ", ".join(local[:3]) + more)
+    branch = (git(path, "branch", "--show-current") or "").strip() or "(no branch)"
+    last = (git(path, "log", "-1", "--format=%cs") or "").strip() or "-"
+    if last >= day(time.time() - 2 * 86400):
+        why.append("recent commits")
+    return g, branch, last, why
+
+
+def repos():
+    found, missed = find_checkouts()
+    checkouts, groups, dead = {}, {}, []
+    for path in sorted(found):
+        common = git(path, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        if common is None:
+            try:  # a worktree whose main repo is gone
+                with open(os.path.join(path, ".git"), errors="replace") as f:
+                    if f.read(8) == "gitdir: ":
+                        dead.append(path)
+            except OSError:
+                pass
+            continue
+        common = os.path.realpath(common.strip())
+        if "/.git/modules/" in common + "/":
+            continue
+        checkouts[os.path.realpath(path)] = common
+    linked, locked, gone, holds = set(), set(), [], {}
+    for common in set(checkouts.values()):
+        for i, block in enumerate((git(common, "worktree", "list", "--porcelain") or "").strip().split("\n\n")):
+            rows = block.splitlines()
+            if i == 0 or not rows:
+                continue
+            path = os.path.realpath(rows[0][len("worktree "):])
+            if any(x.startswith("prunable") for x in rows):
+                gone.append((path, common))
+                continue
+            linked.add(path)
+            holds[common] = holds.get(common, 0) + 1
+            checkouts.setdefault(path, common)
+            if any(x.startswith("locked") for x in rows):
+                locked.add(path)
+    for path, common in checkouts.items():
+        url = (git(common, "config", "--get", "remote.origin.url") or "").strip()
+        name = url.rstrip("/").removesuffix(".git").replace(":", "/").split("/")[-2:] if url else None
+        groups.setdefault("/".join(name) if name else short(common), []).append(path)
+    groups = {k: v for k, v in groups.items() if len(v) > 1}
+    opened = open_files()
+    flat = [p for v in groups.values() for p in v]
+    with cf.ThreadPoolExecutor(6) as pool:
+        info = dict(zip(flat, pool.map(lambda p: inspect(p, p in linked, p in locked, opened, set(checkouts) - {p}), flat)))
+
+    print("\n--- Repos checked out more than once (keep at least one of each) ---")
+    print("    size  frees>=  last commit  kind      path")
+    ready, small = 0, 0
+    for name, paths in sorted(groups.items(), key=lambda kv: -sum(info[p][0].size for p in kv[1])):
+        if sum(info[p][0].size for p in paths) < 100 * 2**20:
+            small += 1
+            continue
+        print(f"\n{name}: {len(paths)} checkouts, {gb(sum(info[p][0].size for p in paths))}")
+        for p in sorted(paths, key=lambda p: -info[p][0].size):
+            g, branch, last, why = info[p]
+            kind = "worktree" if p in linked else "main" if holds.get(checkouts[p]) else "clone"
+            if kind == "main":
+                why = [f"holds {holds[checkouts[p]]} worktrees: do not delete"] + why
+            ready += 0 if why else g.frees
+            print(f"{gb(g.size):>8} {gb(g.frees):>8}  {last:<11}  {kind:<8}  {short(p)}  [{branch}]")
+            print(f"{'':>21}{'KEEP OR CHECK: ' + '; '.join(why) if why else 'looks removable: clean, pushed, not in use'}")
+    if not groups:
+        print("  (none)")
+    else:
+        print(f"\nLooks removable in total: at least {gb(ready)}" + (f". Left out {small} repos under 0.1G." if small else ""))
+    if gone:
+        print("\n--- Worktree records whose folder is gone (clear with: git -C <repo> worktree prune) ---")
+        for p, c in gone:
+            print(f"  {short(p)}  (repo: {short(c)})")
+    if dead:
+        print("\n--- Worktree folders whose main repo is gone (git cannot tell what is unsaved: look inside) ---")
+        for p in dead:
+            print("  " + short(p))
+    if missed:
+        print("\nNOT SEARCHED (ran out of time): " + ", ".join(short(m) for m in missed))
+    print("\n(pushed is judged by each repo's last fetch)")
+    if opened is None:
+        print("(could not list open files: check for running users by hand)")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--check" and len(sys.argv) > 2:
         check(sys.argv[2:])
+    elif sys.argv[1:] == ["--repos"]:
+        repos()
     elif len(sys.argv) == 1:
         search()
     else:

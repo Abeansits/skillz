@@ -1,7 +1,7 @@
 #!/bin/bash
 # Read-only macOS maintenance audit. Changes nothing on the machine.
 #
-# Usage: audit.sh [security] [startup] [packages] [upgrades] [disk] [all] [--deep]
+# Usage: audit.sh [security] [startup] [packages] [upgrades] [disk] [repos] [all] [--deep]
 #   no args = all areas. --deep also sizes every top-level folder in $HOME (slow).
 #
 # Output is plain text per section, meant to be read by an agent and then
@@ -15,12 +15,12 @@ AREAS=""; DEEP=0
 for a in "$@"; do
   case "$a" in
     --deep) DEEP=1 ;;
-    all) AREAS="security startup packages upgrades disk" ;;
-    security|startup|packages|upgrades|disk) AREAS="$AREAS $a" ;;
+    all) AREAS="security startup packages upgrades disk repos" ;;
+    security|startup|packages|upgrades|disk|repos) AREAS="$AREAS $a" ;;
     *) echo "unknown area: $a" >&2; exit 2 ;;
   esac
 done
-[ -z "$AREAS" ] && AREAS="security startup packages upgrades disk"
+[ -z "$AREAS" ] && AREAS="security startup packages upgrades disk repos"
 
 has() { command -v "$1" >/dev/null 2>&1; }
 # /usr/bin/python3 is a stub that opens an install dialog without developer tools
@@ -245,6 +245,13 @@ area_disk() {
   else
     echo; echo "(--deep also sizes every top-level folder in \$HOME, for space held by many small files)"
   fi
+}
+
+# ---------------------------------------------------------------- repos
+area_repos() {
+  hdr "GIT WORKTREES & EXTRA CHECKOUTS"
+  if ! has git || ! real_python; then echo "(skipped: needs git and python3)"; return; fi
+  limit 280 python3 -I "$HERE/space.py" --repos
 }
 
 echo "mac-cleanup audit · $(sw_vers -productName 2>/dev/null) $(sw_vers -productVersion 2>/dev/null) · $(date '+%Y-%m-%d %H:%M') · areas:$AREAS"

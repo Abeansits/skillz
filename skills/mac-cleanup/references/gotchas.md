@@ -37,6 +37,13 @@ cost a round-trip before; the fix is in bold.
   calling old rounds disposable.
 - **`~/.npm/_npx` holds tools that running MCP servers may use.** `npm cache clean
   --force` clears only `_cacache`, which is the safe part.
+- **A clean, pushed worktree can still hold the only copy of something.** Git doesn't
+  mention ignored files, and `git worktree remove` deletes them without asking: `.env`
+  files, renders, local databases, downloaded data. `space.py --repos` lists them.
+- **Removing a worktree keeps its branch; deleting a clone loses every local branch
+  and stash.** Never delete the main checkout while worktrees hang off it: they break.
+- **"Pushed" is only as fresh as the last `git fetch`**, and a clean worktree may still
+  belong to an open pull request or a running agent. Ask about anything recent.
 - **Personal records are not clutter.** Large folders of family, legal, medical or work
   documents can turn up in the search. Don't suggest deleting them, and don't put their
   names in the report.

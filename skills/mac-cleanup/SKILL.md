@@ -66,7 +66,7 @@ findings in chat. If you do use it, start it in step 1 and keep it current:
 
 Unless the request already names the areas, ask with one multi-select question:
 
-- **Disk space**: caches, model files, package stores, Docker, Trash
+- **Disk space**: caches, model files, git worktrees and extra checkouts, package stores, Docker, Trash
 - **Unused packages & toolchains**: brew formulae, casks, taps, duplicate version managers, dead PATH entries
 - **Startup & background, incl. suspicious software**: login items, LaunchAgents/Daemons, remote-access tools, odd signatures, open ports
 - **Upgrades**: brew, mise, App Store, macOS
@@ -83,7 +83,7 @@ as separate commands in parallel: it is faster and fills in the report's map liv
 (`phase: "audit"`).
 
 ```bash
-bash <skill-dir>/scripts/audit.sh security startup packages upgrades disk   # or a subset; no args = all
+bash <skill-dir>/scripts/audit.sh security startup packages upgrades disk repos   # or a subset; no args = all
 bash <skill-dir>/scripts/audit.sh disk --deep    # also sizes every top-level folder in $HOME (slow: run in background)
 python3 -I <skill-dir>/scripts/space.py --check PATH...   # real space, last use and open files for specific folders
 ```
@@ -92,6 +92,16 @@ The disk area searches all of `$HOME` for files over 100 MB and unfinished
 downloads, not only the usual cache folders, because models and build output often
 sit in project folders. It skips cloud drives, photo libraries and other apps'
 sandboxed data. If it prints `NOT SEARCHED`, size those folders yourself.
+
+Whenever disk space is in scope, also run `repos`. Coding agents leave worktrees and
+clones behind, each with its own build output. It lists every repo that is checked out
+more than once and what each copy would lose: uncommitted changes, unpushed commits,
+stashes, files git ignores. For the larger ones, look inside the ignored folders (often
+just build output) and, if `gh` works, check whether the branch's pull request is merged
+or still open. Report these under disk space.
+
+When you say what fills the disk, name the biggest folders, project folders included.
+Don't leave most of it as "everything else".
 
 The scripts never change anything. Treat their output as leads, not verdicts, and
 dig into whatever deserves it with your own commands, e.g.:
@@ -107,7 +117,7 @@ load, and hidden dependents.
 
 Things the script doesn't cover that are often worth a look: browser
 extensions, kernel/system extensions (`systemextensionsctl list`), `crontab -l`,
-`/etc/hosts`, large `node_modules` or git worktrees in project folders, stale
+`/etc/hosts`, large `node_modules` in project folders, stale
 SSH keys in `~/.ssh`.
 
 ## 3. Recommend
@@ -163,6 +173,9 @@ finishes, and add finished work to `done`.
   LaunchAgents, rc files, other configs (checklist in gotchas). A dangling hook can
   break every agent session.
 - Dry-run first where it exists (`mise prune --dry-run`, `brew cleanup -n`).
+- **Remove worktrees with `git -C <main repo> worktree remove <path>`**, never by deleting
+  the folder, and never with `--force`: it refuses when there are changes, which is
+  the point. Run `space.py --repos` again first.
 - Batch root-only steps into one script for the person to run with sudo in
   their own terminal. Never ask for their password. Don't upgrade casks that need
   sudo yourself (see gotchas).
