@@ -8,11 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,600;0,700;1,600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* nautical chart colours: buff land, blue water, magenta for anything the reader must act on */
+/* clean lagoon water, bright sand for what could go, magenta for what the reader ticks.
+   Sand stays bright in the dark theme too: dimmed yellow turns brown and looks dirty */
 :root{color-scheme:light dark;
---page:light-dark(#ffffff,#0b1b22);--ink:light-dark(#14242c,#e9eee6);--soft:light-dark(#4b5f68,#a3b6bc);--rule:light-dark(#d5dfe3,#24404b);
---sea:light-dark(#c5e1ed,#123543);--shoal:light-dark(#e4f1f6,#1b4a5c);--shore:light-dark(#5f9db6,#4d8ba1);
---land:light-dark(#f1dc98,#65562b);--coast:light-dark(#8a6d1c,#c9ad5e);--mag:light-dark(#b0106a,#ff7dbb);--onmag:light-dark(#ffffff,#2b0418)}
+--page:light-dark(#ffffff,#071d2b);--ink:light-dark(#0b2a3a,#f0fafc);--soft:light-dark(#46616e,#b8d2dc);--rule:light-dark(#d3e4ea,#1b3f52);
+--sea:light-dark(#c9eff3,#0a3247);--shoal:light-dark(#effbfc,#11566a);--shore:light-dark(#3fa3b1,#4fb9c6);
+--rest:light-dark(#a8c8d3,#2b566b);--land:light-dark(#ffdd66,#ffe28a);--coast:light-dark(#ffffff,#0a3247);--onland:#0b2a3a;
+--mag:light-dark(#c4006e,#ff74b8);--onmag:light-dark(#ffffff,#2b0418)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -54,29 +56,29 @@ p,dl,dd,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
 .strip{display:flex;height:64px;border:1.5px solid var(--ink);background:var(--shoal);overflow:hidden}
 .strip div{flex:none;display:flex;align-items:center;padding-inline:12px;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;transition:width .5s cubic-bezier(.2,.7,.2,1)}
 .strip .tiny{padding:0;font-size:0}
-.strip .rest,.strip .can{background:var(--land)}
-.strip .can{border-left:1.5px solid var(--coast);font-weight:600}
+.strip .rest{background:var(--rest)}
+.strip .can{background:var(--land);color:var(--onland);font-weight:600}
 .strip .won{border-inline:1.5px dashed var(--shore)}
 .hatch,.strip .sel{background:repeating-linear-gradient(135deg,var(--mag) 0 2px,transparent 2px 8px)}
 .strip .sel{padding:0}
 .lens{display:block;width:100%;height:34px}
 .lens polygon{fill:var(--shoal)}.lens line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 4}
 .plots{position:relative;height:clamp(300px,30vw,370px);border:1.5px solid var(--ink);background:var(--shoal);overflow:hidden}
-.plot{position:absolute;overflow:hidden;padding:9px 11px;line-height:1.2;background:var(--land);border:1px solid var(--coast);transition:background-color .35s}
+.plot{position:absolute;overflow:hidden;padding:9px 11px;line-height:1.2;background:var(--land);color:var(--onland);border:1px solid var(--coast);transition:background-color .35s,color .35s}
 .plot b{display:block;font:700 22px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap}
 .plot span{display:block;font-size:15px;font-weight:500;margin-top:3px}
 .plot.mid span,.plot.small b,.plot.small span{display:none}
 .plot.mid{padding:5px 7px}.plot.mid b{font-size:16px}.plot.small{padding:0}
 label.plot{cursor:pointer}
-label.plot:hover{box-shadow:inset 0 0 0 2px var(--ink)}
-.plot.on{background:var(--sea);border:2px dashed var(--mag);z-index:1}
+label.plot:not(.on):hover{box-shadow:inset 0 0 0 2px var(--onland)}
+.plot.on{background:var(--sea);color:var(--ink);border:2px dashed var(--mag);z-index:1}
 /* on charts, names of water are set in italics */
 .plot.on b,.plot.gone b{font-style:italic;font-weight:600}
-.plot.gone{background:none;border:1px dotted var(--shore)}
+.plot.gone{background:none;color:var(--ink);border:1px dotted var(--shore)}
 .plot.gone span{color:var(--soft)}
 .key{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:15px;color:var(--soft)}
 .key span{display:flex;align-items:center;gap:8px}
-.key i{width:18px;height:14px;border:1px solid var(--coast);background:var(--land)}
+.key i{width:18px;height:14px;background:var(--land)}
 .key .k-gone{background:var(--shoal);border:1px dotted var(--shore)}
 .key .k-on{background:var(--sea);border:2px dashed var(--mag)}
 .note{font-size:15px;color:var(--soft);margin-top:10px;max-width:78ch}
@@ -84,7 +86,7 @@ label.plot:hover{box-shadow:inset 0 0 0 2px var(--ink)}
 /* before there are sizes, the same chart shows which areas have been surveyed */
 .survey{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1.5px solid var(--ink);background:var(--ink);gap:1.5px}
 .survey div{background:var(--shoal);min-height:190px;padding:16px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
-.survey .done{background:var(--land)}
+.survey .done{background:var(--land);color:var(--onland)}
 .survey p{font-size:15px;line-height:1.4}
 .survey strong{margin-top:auto;font-weight:600;font-size:15px}
 .survey .running::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--mag);animation:sweep 2.2s ease-in-out infinite alternate}
@@ -116,7 +118,7 @@ input[type=checkbox]:checked{background:var(--mag);border-color:var(--mag)}
 input[type=checkbox]:checked::after{content:"";width:12px;height:6px;border:solid var(--onmag);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
 .side{text-align:right;font-size:15px;color:var(--soft);white-space:nowrap}
 .side .num{display:block;font-size:24px;line-height:1.15;color:var(--ink)}
-.side .check,.side .admin{color:var(--coast);font-weight:600}
+.side .check,.side .admin{color:var(--ink);font-weight:600}
 .step{align-items:start}
 .step.done h3{text-decoration:line-through;color:var(--soft)}
 .cmd{grid-column:2/-1;display:flex;gap:8px;margin-top:8px}
@@ -126,7 +128,7 @@ input[type=checkbox]:checked::after{content:"";width:12px;height:6px;border:soli
 .area p{margin-top:4px;color:var(--soft);font-size:16px}
 .area li{position:relative;padding:4px 0 4px 26px}
 .area li::before{content:"";position:absolute;left:3px;top:12px;width:9px;height:9px;border:1.5px solid var(--soft);border-radius:50%}
-.area .warn::before{border-radius:0;transform:rotate(45deg);background:var(--land);border-color:var(--coast)}
+.area .warn::before{border-radius:0;transform:rotate(45deg);background:var(--land);border-color:var(--onland)}
 .area .risk::before{border-radius:0;transform:rotate(45deg);background:var(--mag);border-color:var(--mag)}
 .area .warn,.area .risk{font-weight:500}
 .donel{border-top:1.5px solid var(--ink)}

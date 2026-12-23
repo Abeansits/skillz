@@ -34,6 +34,17 @@ description: When to use it, in one line.
 | [token-budget](skills/token-budget/SKILL.md) | Measure where an agent fleet's tokens go, rank fixes, and run a repeatable before/after check. |
 | [transcript-healthcheck](skills/transcript-healthcheck/SKILL.md) | Scan recent bot transcripts for user friction and propose skills, bots, or routines that would remove it. |
 
+## Spotlight: mac-cleanup
+
+Ask your agent to clean up your Mac. It runs a read-only audit, then gives you a map of your disk with everything that could go drawn to scale. Tick what you don't need, copy the request, and paste it back. Nothing is deleted until you do.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/mac-cleanup-report-dark.png">
+  <img src="docs/mac-cleanup-report-light.png" alt="The mac-cleanup report: a bar showing the whole disk, and below it a map where yellow plots could be deleted, pale plots are already cleared, and one plot is ticked. A bar at the bottom says 1 ticked, frees up to 38 GB.">
+</picture>
+
+It also checks startup items, unused packages, upgrades and anything that looks suspicious. [Read the skill](skills/mac-cleanup/SKILL.md). The screenshot shows example data.
+
 ## Note
 
 This repo is public. Strip names, emails, tokens, and other personal details before committing.
