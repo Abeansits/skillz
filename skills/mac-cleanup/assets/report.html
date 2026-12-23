@@ -4,148 +4,148 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mac cleanup report</title>
-<meta name="claude:search" content="A live report for a Mac cleanup, from choosing focus areas through audit, recommendations, changes and verification. A large ring gauge shows audit progress, then disk space used, reclaimed and free. Five audit areas fill in as they are checked; options can be ticked to total the space they free and copy a request. Calm survey-map styling in sea blue, off-white and brown with magenta for what needs action, in light and dark.">
+<meta name="claude:search" content="A live report for a Mac cleanup, from choosing focus areas through audit, choices, changes and verification. The disk is drawn like a nautical chart: files are land, free space is water, and each thing that could be cleared is a plot drawn to scale. Tick plots or rows to see the space they free and copy a request. Light and dark.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,600;0,700;1,600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef1);--sea:light-dark(#bfe3ee,#143544);--deep:light-dark(#9ccfe0,#1d4a5d);--land:light-dark(#ffffff,#112a34);--brown:light-dark(#a8551b,#e0965c);--mag:light-dark(#d6127e,#ff5aa8);--soft:light-dark(#53636b,#9fb2ba);--rule:light-dark(#e3ddcc,#22404c);--free:light-dark(#ffffff,#3d7187)}
+/* nautical chart colours: buff land, blue water, magenta for anything the reader must act on */
+:root{color-scheme:light dark;
+--page:light-dark(#ffffff,#0b1b22);--ink:light-dark(#14242c,#e9eee6);--soft:light-dark(#4b5f68,#a3b6bc);--rule:light-dark(#d5dfe3,#24404b);
+--sea:light-dark(#c5e1ed,#123543);--shoal:light-dark(#e4f1f6,#1b4a5c);--shore:light-dark(#5f9db6,#4d8ba1);
+--land:light-dark(#f1dc98,#65562b);--coast:light-dark(#8a6d1c,#c9ad5e);--mag:light-dark(#b0106a,#ff7dbb);--onmag:light-dark(#ffffff,#2b0418)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,5.2vw,54px);max-width:16ch;letter-spacing:-.01em}
-h2{font-size:clamp(26px,3.2vw,34px)}
-h3{font-size:19px;line-height:1.2}
-p{margin:0}
-.band{padding-block:clamp(48px,7vw,104px);padding-left:max(6vw,18px);padding-right:max(6vw,18px)}
-.wrap{max-width:1180px;margin:0 auto}
-.sea{background:var(--sea)}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:clamp(24px,3vw,40px)}
-.lede{color:var(--soft);max-width:60ch}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+body.picking{padding-bottom:96px}
+h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;margin:0}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.02;letter-spacing:-.012em;max-width:22ch;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1}
+h3{font-size:20px;line-height:1.25}
+p,dl,dd,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+.wrap{max-width:1180px;margin-inline:auto}
+.hero,main>section,footer{padding-inline:max(5vw,18px)}
 
 /* header */
-.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.status{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:15px;color:var(--soft);margin-bottom:22px}
-.live{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--mag);position:relative}
-.dot.still{background:var(--soft)}
-.dot:not(.still)::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--mag);animation:ping 1.8s ease-out infinite}
-@keyframes ping{from{transform:scale(.5);opacity:.9}to{transform:scale(1.6);opacity:0}}
-.now{margin-top:18px;font-size:18px;max-width:44ch}
-.tally{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px 28px;margin:30px 0 0;padding-top:22px;border-top:2px solid var(--deep)}
-.figs dt{font-size:14px;color:var(--soft)}
-.figs dd{margin:2px 0 0;font-size:clamp(22px,2.4vw,28px);font-weight:800;line-height:1.15}
-.figs dd small{display:block;font-size:14px;font-weight:400;color:var(--soft);line-height:1.45;margin-top:3px}
+.hero{background:var(--sea);padding-block:22px clamp(32px,4vw,56px)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;font-size:15px}
+.state{display:flex;align-items:center;gap:9px;font-weight:600}
+.state i{width:11px;height:11px;border-radius:50%;background:var(--mag)}
+.state.live i{animation:pulse 1.6s ease-in-out infinite}
+.state.still i{background:none;border:2px solid var(--ink)}
+@keyframes pulse{50%{opacity:.25}}
+.rail{display:flex;gap:18px;margin-left:auto;color:var(--soft)}
+.rail li{padding-block:4px;border-block:3px solid transparent}
+.rail .past{color:var(--ink)}
+.rail .cur{color:var(--ink);font-weight:600;border-bottom-color:var(--mag)}
+.intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 56px;margin-block:clamp(28px,4vw,48px) clamp(24px,3vw,36px)}
+.now{font-size:19px;margin-top:12px;max-width:54ch}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px}
+.figs dt{font-size:15px;color:var(--soft)}
+.figs dd{font-size:22px;line-height:1.2}
+.figs small{display:block;font:400 15px/1.4 Barlow,system-ui,sans-serif;color:var(--soft)}
 
-/* gauge */
-.gauge{position:relative;width:min(100%,380px);aspect-ratio:1;margin-inline:auto}
-.gauge svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.gauge circle{fill:none;stroke-width:24}
-.gauge .seg{transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1),stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)}
-.gauge .spin{transform-origin:110px 110px;animation:spin 1.4s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.gauge .mid{position:absolute;inset:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.gauge .big{font-size:clamp(36px,6vw,58px);font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap}
-.gauge .cap{font-size:15px;color:var(--soft);margin-top:8px;max-width:16ch;line-height:1.35}
-.theme{margin-left:auto;min-height:36px;width:36px;padding:0;border-radius:50%;background:transparent;color:var(--ink);border:1.5px solid var(--deep);display:inline-grid;place-items:center}
-.theme:hover{border-color:var(--ink)}
-.theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.gkey{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:14px}
-.gkey b{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+/* the chart */
+.level{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:12px;font-size:17px}
+.level .num{font-size:34px;line-height:1.1}
+.level em{font-style:normal;font-weight:600;color:var(--mag)}
+.scale{display:flex;height:9px;border:1.5px solid var(--ink);border-bottom:0;background:var(--page);overflow:hidden}
+.scale i{flex:none;height:100%}.scale i:nth-child(odd){background:var(--ink)}
+.strip{display:flex;height:64px;border:1.5px solid var(--ink);background:var(--shoal);overflow:hidden}
+.strip div{flex:none;display:flex;align-items:center;padding-inline:12px;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.strip .tiny{padding:0;font-size:0}
+.strip .rest,.strip .can{background:var(--land)}
+.strip .can{border-left:1.5px solid var(--coast);font-weight:600}
+.strip .won{border-inline:1.5px dashed var(--shore)}
+.hatch,.strip .sel{background:repeating-linear-gradient(135deg,var(--mag) 0 2px,transparent 2px 8px)}
+.strip .sel{padding:0}
+.lens{display:block;width:100%;height:34px}
+.lens polygon{fill:var(--shoal)}.lens line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 4}
+.plots{position:relative;height:clamp(300px,30vw,370px);border:1.5px solid var(--ink);background:var(--shoal);overflow:hidden}
+.plot{position:absolute;overflow:hidden;padding:9px 11px;line-height:1.2;background:var(--land);border:1px solid var(--coast);transition:background-color .35s}
+.plot b{display:block;font:700 22px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap}
+.plot span{display:block;font-size:15px;font-weight:500;margin-top:3px}
+.plot.mid span,.plot.small b,.plot.small span{display:none}
+.plot.mid{padding:5px 7px}.plot.mid b{font-size:16px}.plot.small{padding:0}
+label.plot{cursor:pointer}
+label.plot:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.plot.on{background:var(--sea);border:2px dashed var(--mag);z-index:1}
+/* on charts, names of water are set in italics */
+.plot.on b,.plot.gone b{font-style:italic;font-weight:600}
+.plot.gone{background:none;border:1px dotted var(--shore)}
+.plot.gone span{color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:15px;color:var(--soft)}
+.key span{display:flex;align-items:center;gap:8px}
+.key i{width:18px;height:14px;border:1px solid var(--coast);background:var(--land)}
+.key .k-gone{background:var(--shoal);border:1px dotted var(--shore)}
+.key .k-on{background:var(--sea);border:2px dashed var(--mag)}
+.note{font-size:15px;color:var(--soft);margin-top:10px;max-width:78ch}
 
-/* phase rail */
-.rail{list-style:none;margin:clamp(36px,5vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.rail li{padding-top:14px;border-top:5px solid var(--deep);font-size:15px;color:var(--soft);position:relative;overflow:hidden}
-.rail li.past{border-top-color:var(--ink);color:var(--ink)}
-.rail li.cur{border-top-color:var(--mag);color:var(--ink);font-weight:800}
-.rail li.cur::before{content:"";position:absolute;top:-5px;left:0;height:5px;width:40%;background:var(--land);opacity:.55;animation:run 2.4s ease-in-out infinite}
-@keyframes run{from{left:0}to{left:60%}}
-.rail span{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+/* before there are sizes, the same chart shows which areas have been surveyed */
+.survey{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1.5px solid var(--ink);background:var(--ink);gap:1.5px}
+.survey div{background:var(--shoal);min-height:190px;padding:16px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.survey .done{background:var(--land)}
+.survey p{font-size:15px;line-height:1.4}
+.survey strong{margin-top:auto;font-weight:600;font-size:15px}
+.survey .running::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--mag);animation:sweep 2.2s ease-in-out infinite alternate}
+@keyframes sweep{to{left:calc(100% - 3px)}}
 
-/* chips & badges */
-.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--land);color:var(--ink)}
-.chip.warn{background:var(--brown);color:var(--bg)}
-.chip.risk{background:var(--mag);color:#fff}
-.chip.ghost{background:transparent;border:1px solid var(--rule);color:var(--soft)}
-.chip.safe{background:var(--sea)}
-.chip.check{background:transparent;border:1.5px solid var(--brown);color:var(--brown)}
-.chip.admin{background:transparent;border:1.5px solid var(--mag);color:var(--mag)}
-.chip.readonly{background:transparent;border:1.5px solid var(--soft);color:var(--soft)}
+/* sections */
+main{display:flex;flex-direction:column}
+main>section{padding-block:clamp(40px,5vw,72px) 0}
+main>section:last-child,main{padding-bottom:clamp(20px,3vw,40px)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 32px;margin-bottom:20px}
+.head p{color:var(--soft);margin-top:6px;max-width:62ch}
+button{font:600 16px Barlow,system-ui,sans-serif;color:var(--ink);background:none;border:1.5px solid var(--ink);border-radius:3px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:var(--sea)}
+button:disabled{opacity:.4;cursor:default;background:none}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.theme{width:44px;padding:0;border-color:transparent;display:grid;place-items:center}
+.theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 
-/* area map */
-.map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
-.tile{grid-column:span 2;background:var(--land);padding:clamp(20px,2.4vw,30px);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;min-height:170px;box-shadow:0 1px 0 var(--rule)}
-.tile:nth-child(n+4){grid-column:span 3}
-.tile header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.tile.off{background:transparent;box-shadow:none;outline:2px dashed var(--rule);outline-offset:-2px;color:var(--soft)}
-.tile.pending{outline:2px dashed var(--deep);outline-offset:-2px}
-.tile.running::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--sea) 70%,transparent) 50%,transparent 70%);background-size:220% 100%;animation:scan 1.6s linear infinite;pointer-events:none}
-@keyframes scan{from{background-position:120% 0}to{background-position:-120% 0}}
-.tile .wait{color:var(--soft);font-size:15px;margin-top:auto}
-.tile ul{list-style:none;margin:0;padding:0}
-.tile li{padding:7px 0 7px 18px;border-top:1px solid var(--rule);position:relative;font-size:15.5px}
-.tile li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:8px;border-radius:2px;background:var(--sea);outline:1px solid var(--soft)}
-.tile li.warn::before{background:var(--brown);outline:0}
-.tile li.risk::before{background:var(--mag);outline:0}
+.list{border-top:1.5px solid var(--ink)}
+.item{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:16px 12px;border-bottom:1px solid var(--rule)}
+label.item{cursor:pointer}
+label.item:hover{background:var(--shoal)}
+.item:has(input:checked):not(.step){background:var(--sea)}
+.item p{color:var(--soft);font-size:16px}
+.item .act{color:var(--ink);font-weight:500}
+input[type=checkbox]{appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--ink);border-radius:3px;background:var(--page);display:grid;place-items:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--mag);border-color:var(--mag)}
+input[type=checkbox]:checked::after{content:"";width:12px;height:6px;border:solid var(--onmag);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.side{text-align:right;font-size:15px;color:var(--soft);white-space:nowrap}
+.side .num{display:block;font-size:24px;line-height:1.15;color:var(--ink)}
+.side .check,.side .admin{color:var(--coast);font-weight:600}
+.step{align-items:start}
+.step.done h3{text-decoration:line-through;color:var(--soft)}
+.cmd{grid-column:2/-1;display:flex;gap:8px;margin-top:8px}
+.cmd code{flex:1;background:var(--shoal);padding:11px 13px;font:15px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
 
-/* disk */
-.row{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;align-items:center;font-size:15px;margin-bottom:12px}
-.bar{display:flex;height:40px;background:var(--land);outline:2px solid var(--ink);outline-offset:-2px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
-.used{background:var(--brown)}
-.won{background:repeating-linear-gradient(135deg,var(--mag) 0 8px,transparent 8px 13px)}
-.strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:22px}
-.strip div{background:var(--land);border-top:6px solid var(--mag);padding:12px 14px;flex-grow:1;flex-basis:0;min-width:110px}
-.strip strong{display:block;font-size:22px;font-weight:800}
-.strip span{font-size:14px;color:var(--soft)}
-.note{font-size:14px;color:var(--soft);margin-top:14px;max-width:80ch}
+.area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px 40px;padding:20px 12px;border-bottom:1px solid var(--rule)}
+.area p{margin-top:4px;color:var(--soft);font-size:16px}
+.area li{position:relative;padding:4px 0 4px 26px}
+.area li::before{content:"";position:absolute;left:3px;top:12px;width:9px;height:9px;border:1.5px solid var(--soft);border-radius:50%}
+.area .warn::before{border-radius:0;transform:rotate(45deg);background:var(--land);border-color:var(--coast)}
+.area .risk::before{border-radius:0;transform:rotate(45deg);background:var(--mag);border-color:var(--mag)}
+.area .warn,.area .risk{font-weight:500}
+.donel{border-top:1.5px solid var(--ink)}
+.donel li{display:flex;justify-content:space-between;gap:20px;padding:13px 12px;border-bottom:1px solid var(--rule)}
+.donel span{color:var(--soft);white-space:nowrap}
+footer{padding-block:24px 36px;font-size:15px;color:var(--soft)}
 
-/* steps */
-.steps{display:grid;gap:12px}
-.step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px 18px;align-items:start;background:var(--land);padding:20px 22px;border-left:6px solid var(--mag);transition:opacity .3s;box-shadow:0 1px 0 var(--rule)}
-.step.later{border-left-color:var(--deep)}
-.step.doing{border-left-color:var(--brown)}
-.step.done{opacity:.55}
-.step.done h3{text-decoration:line-through;text-decoration-thickness:2px}
-input[type=checkbox]{width:26px;height:26px;margin:0;accent-color:var(--mag);cursor:pointer}
-.step p{color:var(--soft);font-size:15.5px;margin-top:4px}
-.tags{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:14px;white-space:nowrap}
-.tags b{font-weight:600}
-.cmd{grid-column:2/-1;display:flex;gap:8px;align-items:stretch;margin-top:6px}
-.cmd code{flex:1;background:var(--bg);padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
-button{font:600 14px Overpass,system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;padding:0 16px;min-height:44px;cursor:pointer;border-radius:2px}
-button.go{background:var(--mag);color:#fff;font-size:15px;padding:0 22px}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+/* request bar: only there once something is ticked */
+.ask{position:fixed;inset:auto 0 0;z-index:5;background:var(--ink);color:var(--page);padding:14px max(5vw,18px);animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(100%)}}
+.ask .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.ask p{font-size:16px}.ask .num{font-size:22px;margin-right:8px}
+.ask button{color:var(--page);border-color:currentColor}
+.ask button:hover{background:none;text-decoration:underline}
+.ask #go{background:var(--mag);border-color:var(--mag);color:var(--onmag)}
+.ask :focus-visible{outline-color:var(--page)}
 
-/* options */
-.opts{display:grid;gap:10px}
-.opt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 18px;align-items:center;background:var(--land);padding:18px 22px;cursor:pointer;box-shadow:0 1px 0 var(--rule);transition:outline-color .2s}
-.opt:has(input:checked){outline:2px solid var(--mag);outline-offset:-2px}
-.opt h3{font-size:18px}
-.opt p{color:var(--soft);font-size:15px;margin-top:3px}
-.opt .pick{color:var(--mag);font-weight:600}
-.opt .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
-.opt .size{font-size:22px;font-weight:800;white-space:nowrap}
-.basket{position:sticky;bottom:0;margin-top:18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:14px 18px 14px 22px}
-.basket strong{font-size:20px}
-.basket span{opacity:.8;font-size:15px}
-.basket button{background:var(--mag);color:#fff}
-
-.donel{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:56px}
-.donel li{break-inside:avoid;padding:12px 0 12px 32px;position:relative;border-bottom:1px solid var(--rule)}
-.donel li::before{content:"";position:absolute;left:3px;top:17px;width:13px;height:7px;border-left:3px solid var(--mag);border-bottom:3px solid var(--mag);transform:rotate(-45deg)}
-.donel small{display:block;color:var(--soft);font-size:15px}
-.blank{border:2px dashed var(--rule);padding:clamp(22px,3vw,36px);color:var(--soft);max-width:70ch}
-.blank strong{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
-.sea .blank{border-color:var(--deep)}
-footer{font-size:14px;color:var(--soft)}
-
-@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.gauge{width:min(80vw,320px)}.map{grid-template-columns:minmax(0,1fr)}.tile,.tile:nth-child(n+4){grid-column:auto}}
-@media(max-width:600px){body{font-size:16px}.rail{grid-template-columns:minmax(0,1fr)}.rail li{border-top:0;border-left:5px solid var(--deep);padding:4px 0 4px 12px}.rail li.past{border-left-color:var(--ink)}.rail li.cur{border-left-color:var(--mag)}.rail li.cur::before{display:none}
- .step,.opt{grid-template-columns:32px minmax(0,1fr)}.tags,.opt .side{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}}
+@media(max-width:760px){.rail{order:3;width:100%;margin:0;justify-content:space-between;gap:8px;font-size:14px}#ago{order:2;width:100%;margin-top:-12px}.theme{margin-left:auto}.plots{height:440px}.strip{height:52px}.area{grid-template-columns:minmax(0,1fr)}.survey{grid-template-columns:minmax(0,1fr)}.survey div{min-height:0}}
+@media(max-width:520px){.item{grid-template-columns:26px minmax(0,1fr);padding-inline:6px}.side{grid-column:2;text-align:left;display:flex;gap:12px;align-items:baseline}.area,.donel li{padding-inline:6px}.donel li{flex-wrap:wrap;gap:2px 20px}body.picking{padding-bottom:140px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -155,22 +155,27 @@ footer{font-size:14px;color:var(--soft)}
 
   Data comes from report.json next to this page when it can be fetched (published
   pages), otherwise from the inline <script id="report-data"> block (local files).
-  Update only the data; the page draws every phase, including empty ones.
+  Update only the data; the page draws every phase and hides whatever is empty.
 
   Schema (all optional):
+    run                    id of this cleanup, e.g. its start time. Set it once and keep it
+                           for the whole run: ticks are remembered per run, so a new
+                           cleanup must have a new one
     title, meta            strings
     updated                ISO time with offset, e.g. "2026-12-17T18:40:00-08:00"
     phase                  "focus" | "audit" | "recommend" | "act" | "verify" | "done"
     now                    one line: what is happening right now
     focus                  area ids in scope: security, startup, packages, upgrades, disk
-    figures[]              {label, value, note}
+    figures[]              {label, value, note}; not free space, the chart shows that
     areas[]                {id, state: "pending"|"running"|"done", status: "ok"|"warn"|"risk",
                             summary, items[]: {text, level: "ok"|"warn"|"risk"}}
     disk                   {total, freeBefore, freeNow, unit, reclaimed[]: {label, size}, note}
     next[]                 {text, why, cmd, time, when: "now"|"later",
                             state: "todo"|"doing"|"done", owner: "You"|"Claude"|"Admin"|...}
     options[]              {item, why, size (number, same unit as disk), impact (text when no size),
-                            safety: "safe"|"check"|"admin"|"readonly", choices, pick}
+                            safety: "safe"|"check"|"admin"|"readonly",
+                            pick: what ticking it asks for, as a verb: "Delete", "Ask the admin"}
+                           Items must have different names. Remove an option once it is done.
     done[]                 {text, detail}
     footer                 string
   In inline JSON strings write "<\/" instead of "</". Values are shown as text.
@@ -185,292 +190,301 @@ footer{font-size:14px;color:var(--soft)}
 }
 </script>
 
-<header class="band sea">
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <div class="status"><span class="live"><span class="dot" id="dot"></span><span id="livetxt"></span></span><span id="ago"></span><span id="meta"></span><button type="button" class="theme" id="theme" aria-label="Switch to dark mode"></button></div>
-        <h1 id="title">Mac cleanup</h1>
-        <p class="now" id="now"></p>
-        <div class="tally" id="tally"></div>
-        <dl class="figs" id="figs" aria-label="Key figures"></dl>
-      </div>
-      <div>
-        <div class="gauge" id="gauge"></div>
-        <div class="gkey" id="gkey"></div>
-      </div>
-    </div>
+<header class="hero"><div class="wrap">
+  <div class="bar">
+    <span class="state" id="state"></span><span id="ago"></span>
     <ol class="rail" id="rail" aria-label="Phases"></ol>
+    <button type="button" class="theme" id="theme"></button>
   </div>
-</header>
-
-<section class="band" id="areas-sec">
-  <div class="wrap">
-    <div class="head"><h2>What the audit shows</h2><p class="lede" id="areas-lede"></p></div>
-    <div class="map" id="map"></div>
+  <div class="intro">
+    <div><h1 id="title">Mac cleanup</h1><p class="now" id="now"></p></div>
+    <dl class="figs" id="figs"></dl>
   </div>
-</section>
+  <div id="chart"></div>
+</div></header>
 
-<section class="band sea" id="disk-sec">
-  <div class="wrap">
-    <div class="head"><h2>Where the space went</h2><p class="lede" id="disk-lede"></p></div>
-    <div id="disk"></div>
-  </div>
-</section>
-
-<section class="band" id="next-sec">
-  <div class="wrap">
-    <div class="head"><h2>Next steps</h2><p class="lede">In order. Tick them off as you go; ticks stay in this browser.</p></div>
-    <div class="steps" id="next"></div>
-  </div>
-</section>
-
-<section class="band sea" id="opt-sec">
-  <div class="wrap">
-    <div class="head"><h2>Your options</h2><p class="lede">Pick what you want done, then hand the list to Claude. Nothing changes until you do.</p></div>
-    <div id="opts"></div>
-  </div>
-</section>
-
-<section class="band" id="done-sec">
-  <div class="wrap">
+<main>
+  <section id="opt-sec" hidden><div class="wrap">
+    <div class="head"><div><h2 id="opt-h"></h2><p id="opt-p"></p></div>
+      <div class="tools"><button type="button" id="safe"></button><button type="button" id="sort"></button></div></div>
+    <div class="list" id="opts"></div>
+  </div></section>
+  <section id="next-sec" hidden><div class="wrap">
+    <div class="head"><div><h2>Next steps</h2><p>In order. Tick them off as you go.</p></div></div>
+    <div class="list" id="next"></div>
+  </div></section>
+  <section id="done-sec" hidden><div class="wrap">
     <div class="head"><h2>Done</h2></div>
-    <div id="done"></div>
-  </div>
-</section>
+    <ul class="donel" id="done"></ul>
+  </div></section>
+  <section id="area-sec" hidden><div class="wrap">
+    <div class="head"><div><h2>What the audit found</h2><p id="area-p"></p></div></div>
+    <div class="list" id="areas"></div>
+  </div></section>
+</main>
+<footer><div class="wrap"><p id="meta"></p><p id="foot">Made by the mac-cleanup skill. The audit only reads; every change is approved first.</p></div></footer>
 
-<footer class="band sea"><div class="wrap" id="foot">Made by the mac-cleanup skill. The audit only reads; every change is approved first.</div></footer>
+<div class="ask" id="ask" hidden><div class="wrap">
+  <p aria-live="polite"><span class="num" id="ask-n"></span><span id="ask-t"></span></p>
+  <div class="tools"><button type="button" id="clear">Clear ticks</button><button type="button" id="go">Copy request for Claude</button></div>
+</div></div>
 
 <script>
 {
   const AREAS = [
     {id:'security', name:'Security', hint:'Remote-access tools, signatures, open ports, system protections'},
-    {id:'startup', name:'Startup & background', hint:'Login items, LaunchAgents and Daemons, heavy processes'},
-    {id:'packages', name:'Packages & toolchains', hint:'Homebrew, taps, version managers, PATH'},
-    {id:'upgrades', name:'Upgrades', hint:'Homebrew, tool managers, App Store, macOS'},
-    {id:'disk', name:'Disk space', hint:'Caches, models, package stores, Docker, Trash'}
+    {id:'startup', name:'Startup and background', hint:'Login items, background jobs, heavy processes'},
+    {id:'packages', name:'Packages and toolchains', hint:'Homebrew, version managers, PATH'},
+    {id:'upgrades', name:'Upgrades', hint:'Homebrew, App Store, macOS'},
+    {id:'disk', name:'Disk space', hint:'Models, caches, build output, unfinished downloads'}
   ];
-  const PHASES = [
-    {id:'focus', name:'Focus', d:'Pick areas'},
-    {id:'audit', name:'Audit', d:'Read-only scan'},
-    {id:'recommend', name:'Recommend', d:'Ranked options'},
-    {id:'act', name:'Act', d:'Approved changes'},
-    {id:'verify', name:'Verify', d:'Check and close'}
-  ];
+  const PHASES = ['focus', 'audit', 'recommend', 'act', 'verify'];
+  const PNAME = {focus:'Focus', audit:'Audit', recommend:'Choose', act:'Act', verify:'Verify'};
+  const STATE = {focus:'Choosing areas', audit:'Audit running', recommend:'Your turn to choose', act:'Making approved changes', verify:'Checking the result', done:'Finished'};
   const SAFE = {safe:'Safe to remove', check:'Check first', admin:'Needs admin', readonly:'Read-only'};
-  const LBL = {ok:'Fine', warn:'Worth a look', risk:'Act on this'};
   const $ = id => document.getElementById(id);
   const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const lv = l => ['ok','warn','risk'].includes(l) ? l : 'ok';
+  const lv = l => ['ok', 'warn', 'risk'].includes(l) ? l : 'ok';
   const fmt = n => (Math.round(n * 10) / 10).toLocaleString();
-  const blank = (t, s) => `<div class="blank"><strong>${e(t)}</strong>${e(s)}</div>`;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sizeOf = o => o.size == null || o.size === '' || !isFinite(+o.size) ? 0 : Math.max(0, +o.size);
+  const sum = a => a.reduce((s, x) => s + x, 0);
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const low = s => s ? s[0].toLowerCase() + s.slice(1) : s;
   const store = {get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }};
-  let R = {};
 
-  const countUp = (el, to, pre = '', post = '') => {
-    if (still || !isFinite(to)) { el.textContent = pre + fmt(to) + post; return; }
-    const t0 = performance.now(), dur = 1100;
-    const whole = Number.isInteger(to), step = t => { const k = Math.min(1, (t - t0) / dur), v = to * (1 - (1 - k) ** 3); el.textContent = pre + (whole ? Math.round(v).toLocaleString() : fmt(v)) + post; if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
+  let R = {}, base = {}, preview = false;
+  // What the reader has ticked in this run. A tick is kept only while the option still asks
+  // for the same thing, so an update can never turn an old tick into a new request.
+  let mine = {run: '', picks: {}, ticks: {}};
+  let bySize = !!store.get('mac-cleanup-by-size', false);
+  const KEY = 'mac-cleanup-mine';
+  const sig = o => `${o.pick || ''}|${o.safety || ''}`;
+  const isOn = o => mine.picks[o.item] === sig(o);
+  const save = () => { if (!preview) store.set(KEY, mine); };
+  const adopt = x => { if (x && x.run && x.run === mine.run) mine = {run: x.run, picks: x.picks || {}, ticks: x.ticks || {}}; };
+
+  const unit = () => (R.disk && R.disk.unit) || 'GB';
+  const opts = () => R.options || [];
+  const phaseOf = () => PHASES.includes(R.phase) || R.phase === 'done' ? R.phase : 'focus';
+  const disk = () => {
+    const d = R.disk;
+    if (!d || !d.total) return null;
+    const now = d.freeNow ?? d.freeBefore ?? 0;
+    return {total: +d.total, now: +now, won: Math.max(0, now - (d.freeBefore ?? now)), note: d.note, gone: (d.reclaimed || []).filter(r => +r.size > 0)};
   };
 
-  // ring: segments [{v, color, cls}] of a total; returns svg string
-  const C = 2 * Math.PI * 86;
-  const ring = (segs, total, extra = '') => {
-    let at = 0;
-    const arcs = segs.map(s => { const len = C * Math.max(0, s.v) / total, o = `<circle class="seg" cx="110" cy="110" r="86" style="stroke:${s.color}" stroke-dasharray="0 ${C}" data-d="${len} ${C}" stroke-dashoffset="${-at}"></circle>`; at += len; return o; }).join('');
-    return `<svg viewBox="0 0 220 220" aria-hidden="true"><defs><pattern id="st" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" style="fill:var(--land)"></rect><rect width="5" height="9" style="fill:var(--mag)"></rect></pattern></defs>
-      <circle cx="110" cy="110" r="86" style="stroke:var(--deep)"></circle>${arcs}${extra}</svg>`;
-  };
-
-  const preview = (r, p) => {
-    const x = JSON.parse(JSON.stringify(r)), f = (x.focus && x.focus.length ? x.focus : AREAS.map(a => a.id));
-    x.phase = p; x.updated = new Date().toISOString(); delete x.done; delete x.options; delete x.next;
-    if (p === 'focus') { x.focus = []; delete x.areas; delete x.disk; delete x.figures; x.now = 'Choosing what to look at first.'; x.title = 'Mac cleanup'; }
-    if (p === 'audit') {
-      x.focus = f; delete x.disk; delete x.figures; x.now = 'Scanning launchd jobs and signatures…'; x.title = 'Auditing your Mac';
-      x.areas = f.map((id, i) => { const o = (r.areas || []).find(a => a.id === id) || {id}; return i < 2 ? {...o, state:'done'} : i === 2 ? {id, state:'running'} : {id, state:'pending'}; });
+  // squarified treemap: areas are true to size
+  const squarify = (items, W, H) => {
+    const all = sum(items.map(i => i.size)), out = [];
+    let rest = items.slice().sort((a, b) => b.size - a.size).map(i => ({...i, a: i.size / all * W * H})), x = 0, y = 0, w = W, h = H;
+    while (rest.length) {
+      const side = Math.min(w, h); let row = [], best = Infinity;
+      while (rest.length) {
+        const t = [...row, rest[0]], s = sum(t.map(r => r.a));
+        const worst = Math.max(side * side * t[0].a / (s * s), s * s / (side * side * t[t.length - 1].a));
+        if (worst > best) break;
+        best = worst; row = t; rest = rest.slice(1);
+      }
+      const deep = sum(row.map(r => r.a)) / side; let o = 0;
+      for (const r of row) { const l = r.a / deep; out.push(w >= h ? {...r, x, y: y + o, w: deep, h: l} : {...r, x: x + o, y, w: l, h: deep}); o += l; }
+      if (w >= h) { x += deep; w -= deep; } else { y += deep; h -= deep; }
     }
-    if (p === 'recommend') { x.focus = f; x.next = r.next; x.options = r.options; delete x.disk; x.now = 'Ranking what to do first.'; }
-    return x;
+    return out;
   };
 
-  const ago = () => {
-    if (!R.updated) { $('ago').textContent = ''; return; }
-    const m = Math.round((Date.now() - new Date(R.updated)) / 60000);
-    $('ago').textContent = isNaN(m) ? '' : m < 1 ? 'updated just now' : m < 60 ? `updated ${m} min ago` : m < 1440 ? `updated ${Math.round(m / 60)} h ago` : `updated ${new Date(R.updated).toLocaleDateString()}`;
+  const drawChart = () => {
+    const d = disk(), el = $('chart');
+    if (!d) {
+      const by = Object.fromEntries((R.areas || []).map(a => [a.id, a])), f = R.focus || [], p = PHASES.indexOf(phaseOf());
+      el.innerHTML = `<div class="survey">${AREAS.filter(a => !f.length || f.includes(a.id)).map(a => {
+        const x = by[a.id] || {}, st = !f.length ? 'open' : x.state || (p > 1 || p < 0 ? 'done' : 'pending'), n = (x.items || []).filter(i => lv(i.level) !== 'ok').length;
+        return `<div class="${e(st)}"><h3>${e(a.name)}</h3><p>${e(st === 'done' && x.summary || a.hint)}</p><strong>${{open:'Available', pending:'Not checked yet', running:'Checking now'}[st] || (n ? `${n} worth a look` : 'All fine')}</strong></div>`;
+      }).join('')}</div>`;
+      return;
+    }
+    const plots = opts().map((o, i) => ({i, label: o.item, size: sizeOf(o)})).filter(o => o.size), gone = d.gone.map(g => ({label: g.label, size: +g.size, gone: 1}));
+    const any = plots.length + gone.length;
+    let step = 10 ** Math.floor(Math.log10(d.total / 5));
+    while (d.total / step > 24) step *= step.toString()[0] === '2' ? 2.5 : 2;
+    el.innerHTML = `<p class="level"><span class="num">${fmt(d.now)} ${e(unit())} free</span><span>of ${fmt(d.total)} ${e(unit())}${d.won ? `, up from ${fmt(d.now - d.won)}` : ''}</span><em id="would"></em></p>
+      <div aria-hidden="true">
+        <div class="scale" title="Each mark is ${fmt(step)} ${e(unit())}">${Array.from({length: Math.ceil(d.total / step)}, () => `<i style="width:${100 * step / d.total}%"></i>`).join('')}</div>
+        <div class="strip"><div class="rest">Everything else</div><div class="can">Could go</div><div class="sel"></div>${d.won ? '<div class="won">Cleared</div>' : ''}<div class="free">Free</div></div>
+        ${any ? '<svg class="lens" preserveAspectRatio="none"></svg><div class="plots"></div>' : ''}
+      </div>
+      ${any ? `<div class="key">${plots.length ? '<span><i></i>Could go, drawn to scale. Tap a plot to tick it</span><span><i class="k-on"></i>Ticked</span>' : ''}${gone.length ? '<span><i class="k-gone"></i>Already cleared</span>' : ''}</div>` : ''}
+      ${d.note ? `<p class="note">${e(d.note)}</p>` : ''}`;
+    layout();
+  };
+
+  const layout = () => {
+    const box = document.querySelector('.plots'), d = disk();
+    if (d && box) {
+      const items = [...opts().map((o, i) => ({i, label: o.item, size: sizeOf(o)})), ...d.gone.map(g => ({label: g.label, size: +g.size, gone: 1}))].filter(x => x.size);
+      box.innerHTML = squarify(items, box.clientWidth, box.clientHeight).map(p => {
+        const c = p.w > 104 && p.h > 74 ? '' : p.w > 62 && p.h > 28 ? 'mid' : 'small', at = `left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px`;
+        const t = `title="${e(p.label)}, ${e(fmt(p.size))} ${e(unit())}" style="${at}"><b>${e(fmt(p.size))} ${e(unit())}</b><span>${e(p.label)}</span>`;
+        return p.gone ? `<div class="plot gone ${c}" ${t}</div>` : `<label class="plot ${c}" for="opt-${p.i}" data-i="${p.i}" ${t}</label>`;
+      }).join('');
+    }
+    sync();
+  };
+
+  // everything that depends on what is ticked
+  const sync = () => {
+    const on = opts().filter(isOn), gb = sum(on.map(sizeOf)), u = unit(), d = disk();
+    opts().forEach((o, i) => { const c = $(`opt-${i}`); if (c) c.checked = isOn(o); document.querySelector(`.plot[data-i="${i}"]`)?.classList.toggle('on', isOn(o)); });
+    const safe = opts().filter(o => o.safety === 'safe'), left = safe.filter(o => !isOn(o));
+    $('safe').hidden = !safe.length; $('safe').disabled = !left.length;
+    const sgb = sum(safe.map(sizeOf));
+    $('safe').textContent = left.length ? `Tick all safe items${sgb ? ` (${fmt(sgb)} ${u})` : ''}` : 'All safe items ticked';
+    $('ask').hidden = !on.length; document.body.classList.toggle('picking', !!on.length);
+    $('ask-n').textContent = `${on.length} ticked`;
+    $('ask-t').textContent = gb ? `Frees up to ${fmt(gb)} ${u}` : '';
+    const strip = document.querySelector('.strip');
+    if (!d || !strip) return;
+    if ($('would')) $('would').textContent = gb ? `up to ${fmt(d.now + gb)} ${u} with your ticks` : '';
+    const can = Math.min(sum(opts().map(sizeOf)), d.total - d.now), sel = Math.min(gb, can), W = strip.clientWidth;
+    const part = {rest: d.total - d.now - can, can: can - sel, sel, won: d.won, free: d.now - d.won};
+    for (const [k, v] of Object.entries(part)) { const s = strip.querySelector('.' + k); if (s) { const px = v / d.total * W; s.style.width = px + 'px'; s.classList.toggle('tiny', px < {rest: 130, won: 74}[k] || px < 58 || (k === 'can' && px < 88)); s.style.borderWidth = v ? '' : 0; } }
+    const lens = document.querySelector('.lens');
+    if (lens) {
+      const a = part.rest / d.total * W, b = (part.rest + can + d.won) / d.total * W;
+      lens.setAttribute('viewBox', `0 0 ${W} 34`);
+      lens.innerHTML = `<polygon points="${a},0 ${b},0 ${W},34 0,34"></polygon><line x1="${a}" y1="0" x2="0" y2="34"></line><line x1="${b}" y1="0" x2="${W}" y2="34"></line>`;
+    }
+  };
+
+  const drawOptions = () => {
+    const op = opts(), ended = R.phase === 'done';
+    $('opt-sec').hidden = !op.length;
+    if (!op.length) return;
+    const picks = new Set(op.map(o => (o.pick || '').toLowerCase())), same = picks.size === 1 && [...picks][0];
+    $('opt-h').textContent = ended ? 'Still there if you want more space' : 'Choose what goes';
+    $('opt-p').textContent = `${ended ? 'None of these were touched. ' : ''}${same ? `Ticking an item asks Claude to ${same} it.` : 'Ticking an item asks Claude to do what it says.'} Nothing happens until you paste the request.`;
+    $('sort').hidden = op.filter(sizeOf).length < 2;
+    $('sort').textContent = bySize ? 'Show suggested order' : 'Sort by size';
+    const rows = op.map((o, i) => ({o, i}));
+    if (bySize) rows.sort((a, b) => sizeOf(b.o) - sizeOf(a.o));
+    $('opts').innerHTML = rows.map(({o, i}) => `<label class="item"><input type="checkbox" id="opt-${i}" data-o="${i}">
+      <div><h3>${e(o.item)}</h3>${o.why ? `<p>${e(o.why)}</p>` : ''}${!same && o.pick ? `<p class="act">Tick to ${e(low(String(o.pick)))}</p>` : ''}</div>
+      <div class="side"><span class="num">${sizeOf(o) ? `${e(fmt(sizeOf(o)))} ${e(unit())}` : e(o.impact || '')}</span>${SAFE[o.safety] ? `<span class="${e(o.safety)}">${SAFE[o.safety]}</span>` : ''}</div></label>`).join('');
   };
 
   const draw = () => {
-    const phase = PHASES.some(p => p.id === R.phase) || R.phase === 'done' ? R.phase : 'focus';
-    const pi = phase === 'done' ? PHASES.length : PHASES.findIndex(p => p.id === phase);
-    const focus = R.focus || [], finished = phase === 'done';
-    const byId = Object.fromEntries((R.areas || []).map(a => [a.id, a]));
-    const checked = AREAS.filter(a => focus.includes(a.id) && (byId[a.id]?.state === 'done' || (pi > 1 && !byId[a.id]?.state)));
-    const running = AREAS.some(a => focus.includes(a.id) && byId[a.id]?.state === 'running');
-
+    const ph = phaseOf(), pi = ph === 'done' ? PHASES.length : PHASES.indexOf(ph), focus = R.focus || [], op = opts(), nx = R.next || [], dn = R.done || [];
+    const open = nx.filter(n => n.state !== 'done').length;
     $('title').textContent = R.title || 'Mac cleanup';
     document.title = R.title || 'Mac cleanup report';
-    $('meta').textContent = R.meta || '';
     $('now').textContent = R.now || '';
-    $('dot').className = finished ? 'dot still' : 'dot';
-    $('livetxt').textContent = finished ? 'Finished' : `Live · ${PHASES[pi].name}`;
+    const tail = ph !== 'done' ? '' : op.length || open ? `, ${[op.length && `${plural(op.length, 'choice')}`, open && plural(open, 'step')].filter(Boolean).join(' and ')} still open` : ', nothing left to do';
+    $('state').className = 'state ' + (ph === 'done' ? 'still' : ph === 'recommend' || ph === 'focus' ? '' : 'live');
+    $('state').innerHTML = `<i></i>${STATE[ph]}${tail}`;
+    $('rail').innerHTML = PHASES.map((p, i) => `<li class="${i < pi ? 'past' : i === pi ? 'cur' : ''}"${i === pi ? ' aria-current="step"' : ''}>${PNAME[p]}</li>`).join('');
+    $('figs').innerHTML = (R.figures || []).map(f => `<div><dt>${e(f.label)}</dt><dd class="num">${e(f.value)}${f.note ? `<small>${e(f.note)}</small>` : ''}</dd></div>`).join('');
     ago();
+    drawOptions();
+    drawChart();
 
-    // tally of findings by level
-    const cnt = {risk:0, warn:0, ok:0};
-    checked.forEach(a => (byId[a.id]?.items || []).forEach(i => cnt[lv(i.level)]++));
-    const tot = cnt.risk + cnt.warn + cnt.ok;
-    $('tally').innerHTML = tot ? [['risk','to act on'],['warn','worth a look'],['ok','fine']].filter(([k]) => cnt[k]).map(([k, t]) => `<span class="chip ${k === 'ok' ? '' : k}">${cnt[k]} ${t}</span>`).join('') : '';
-
-    const figs = R.figures || [];
-    $('figs').hidden = !figs.length;
-    $('figs').innerHTML = figs.map(f => `<div><dt>${e(f.label)}</dt><dd>${e(f.value)}${f.note ? `<small>${e(f.note)}</small>` : ''}</dd></div>`).join('');
-
-    // hero gauge
-    const d = R.disk, g = $('gauge');
-    if (d && d.total) {
-      const u = d.unit || 'GB', now = d.freeNow ?? d.freeBefore, won = Math.max(0, now - d.freeBefore);
-      g.innerHTML = ring([{v: d.total - now, color: 'var(--brown)'}, {v: won, color: 'url(#st)'}, {v: d.freeBefore, color: 'var(--free)'}], d.total) +
-        `<div class="mid"><span class="big" id="gbig"></span><span class="cap">${won ? `reclaimed · ${e(fmt(now))} ${e(u)} free` : `free of ${e(fmt(d.total))} ${e(u)}`}</span></div>`;
-      $('gkey').innerHTML = `<span><b style="background:var(--brown)"></b>Used</span>${won ? '<span><b style="background:var(--mag)"></b>Reclaimed</span>' : ''}<span><b style="background:var(--free);outline:1px solid var(--soft)"></b>Free</span>`;
-      countUp($('gbig'), won || now, won ? '+' : '', ' ' + u);
-    } else if (pi >= 1 && focus.length) {
-      const n = checked.length, of = focus.length;
-      const spin = running ? `<circle class="spin" cx="110" cy="110" r="86" style="stroke:var(--land);opacity:.7" stroke-dasharray="${C * .08} ${C}"></circle>` : '';
-      g.innerHTML = ring(tot && pi > 1 ? [{v: cnt.risk, color: 'var(--mag)'}, {v: cnt.warn, color: 'var(--brown)'}, {v: cnt.ok, color: 'var(--land)'}] : [{v: n, color: 'var(--mag)'}], tot && pi > 1 ? tot : of, spin) +
-        `<div class="mid"><span class="big">${tot && pi > 1 ? tot : `${n}/${of}`}</span><span class="cap">${tot && pi > 1 ? 'findings' : running ? 'areas checked, scanning' : 'areas checked'}</span></div>`;
-      $('gkey').innerHTML = tot && pi > 1 ? '<span><b style="background:var(--mag)"></b>Act on</span><span><b style="background:var(--brown)"></b>Worth a look</span><span><b style="background:var(--land);outline:1px solid var(--soft)"></b>Fine</span>' : '';
-    } else {
-      g.innerHTML = ring([], 1) + `<div class="mid"><span class="big">Ready</span><span class="cap">Pick the areas to check</span></div>`;
-      $('gkey').innerHTML = '';
-    }
-    requestAnimationFrame(() => requestAnimationFrame(() => g.querySelectorAll('.seg').forEach(c => c.setAttribute('stroke-dasharray', c.dataset.d))));
-
-    $('rail').innerHTML = PHASES.map((p, i) => `<li class="${i < pi ? 'past' : i === pi ? 'cur' : ''}"${i === pi ? ' aria-current="step"' : ''}>${e(p.name)}<span>${e(p.d)}</span></li>`).join('');
-
-    // area map
-    $('areas-lede').textContent = !focus.length ? 'Pick one or more areas to start. Everything below fills in as the audit runs.'
-      : pi === 1 ? `${checked.length} of ${focus.length} areas checked.` : `${focus.length} of ${AREAS.length} areas in scope.`;
-    $('map').innerHTML = AREAS.map(a => {
-      const on = focus.includes(a.id), x = byId[a.id] || {}, st = on ? (x.state || (pi > 1 ? 'done' : 'pending')) : 'off';
-      const chip = st === 'off' ? `<span class="chip ghost">${focus.length ? 'Not in scope' : 'Available'}</span>`
-        : st === 'pending' ? '<span class="chip ghost">Queued</span>'
-        : st === 'running' ? '<span class="chip ghost">Scanning</span>'
-        : `<span class="chip ${lv(x.status)}">${LBL[lv(x.status)]}</span>`;
-      const body = st === 'done'
-        ? `${x.summary ? `<p>${e(x.summary)}</p>` : ''}${(x.items || []).length ? `<ul>${x.items.map(i => `<li class="${lv(i.level)}">${e(i.text)}</li>`).join('')}</ul>` : ''}`
-        : `<p class="wait">${e(a.hint)}</p>`;
-      return `<article class="tile ${st}" aria-busy="${st === 'running'}"><header><h3>${e(a.name)}</h3>${chip}</header>${body}</article>`;
+    $('next-sec').hidden = !nx.length;
+    $('next').innerHTML = nx.map((n, i) => {
+      const done = n.state === 'done' || mine.ticks[n.text];
+      return `<div class="item step ${done ? 'done' : ''}"><input type="checkbox" id="tick-${i}" data-k="${e(n.text)}" ${done ? 'checked' : ''} ${n.state === 'done' ? 'disabled' : ''} aria-label="Done: ${e(n.text)}">
+        <div><h3>${e(n.text)}</h3>${n.why ? `<p>${e(n.why)}</p>` : ''}</div>
+        <div class="side">${e([n.state === 'doing' ? 'In progress' : n.when === 'later' ? 'Later' : '', n.owner, n.time].filter(Boolean).join(', '))}</div>
+        ${n.cmd ? `<div class="cmd"><code>${e(n.cmd)}</code><button type="button" data-c="${i}">Copy</button></div>` : ''}</div>`;
     }).join('');
 
-    // disk detail
-    $('disk-sec').hidden = !(focus.includes('disk') || !focus.length);
-    if (d && d.total) {
-      const u = d.unit || 'GB', pct = v => (100 * v / d.total).toFixed(2) + '%', now = d.freeNow ?? d.freeBefore, won = Math.max(0, now - d.freeBefore);
-      const rec = (d.reclaimed || []).slice().sort((a, b) => b.size - a.size);
-      $('disk-lede').textContent = won ? `${fmt(won)} ${u} reclaimed; ${fmt(now)} ${u} free of ${fmt(d.total)} ${u}.` : `${fmt(d.freeBefore)} ${u} free of ${fmt(d.total)} ${u}.`;
-      $('disk').innerHTML = `
-        <div class="row"><span>Before</span><div class="bar" role="img" aria-label="Before: ${e(d.freeBefore)} ${e(u)} free"><i class="used" data-w="${pct(d.total - d.freeBefore)}"></i></div></div>
-        ${won ? `<div class="row"><span>Now</span><div class="bar" role="img" aria-label="Now: ${e(now)} ${e(u)} free"><i class="used" data-w="${pct(d.total - now)}"></i><i class="won" data-w="${pct(won)}"></i></div></div>` : ''}
-        ${rec.length ? `<div class="strip">${rec.map(r => `<div style="flex-grow:${Math.max(+r.size || 0, .5)}"><strong>${e(fmt(+r.size))} ${e(u)}</strong><span>${e(r.label)}</span></div>`).join('')}</div>` : ''}
-        ${d.note ? `<p class="note">${e(d.note)}</p>` : ''}`;
-      requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.bar i').forEach(i => { i.style.width = i.dataset.w; })));
-    } else {
-      $('disk-lede').textContent = '';
-      $('disk').innerHTML = blank(pi < 1 ? 'No measurements yet' : 'Measuring', pi < 1 ? 'Free space, caches and big folders appear here once the disk audit runs.' : 'Sizes appear as each folder is measured.');
-    }
+    $('done-sec').hidden = !dn.length;
+    $('done').innerHTML = dn.map(x => `<li>${e(x.text)}${x.detail ? `<span>${e(x.detail)}</span>` : ''}</li>`).join('');
 
-    // next steps
-    const nx = R.next || [], ticks = store.get('mac-cleanup-ticks', {});
-    $('next').innerHTML = nx.length ? nx.map((n, i) => {
-      const done = n.state === 'done' || ticks[n.text];
-      return `<div class="step ${n.when === 'later' ? 'later' : ''} ${n.state === 'doing' ? 'doing' : ''} ${done ? 'done' : ''}">
-        <input type="checkbox" id="tick-${i}" data-k="${e(n.text)}" ${done ? 'checked' : ''} ${n.state === 'done' ? 'disabled' : ''} aria-label="Mark done: ${e(n.text)}">
-        <div><h3>${e(n.text)}</h3>${n.why ? `<p>${e(n.why)}</p>` : ''}</div>
-        <div class="tags">${n.owner ? `<span class="chip safe">${e(n.owner)}</span>` : ''}${n.time ? `<b>${e(n.time)}</b>` : ''}${n.state === 'doing' ? '<span>In progress</span>' : ''}</div>
-        ${n.cmd ? `<div class="cmd"><code>${e(n.cmd)}</code><button type="button" id="copy-${i}" data-c="${i}">Copy</button></div>` : ''}
-      </div>`; }).join('')
-      : blank(pi < 2 ? 'Steps come after the audit' : 'Nothing left to do', pi < 2 ? 'Each step will say who does it, how long it takes, and the exact command.' : 'Every recommended step is done.');
+    const by = Object.fromEntries((R.areas || []).map(a => [a.id, a])), seen = AREAS.filter(a => focus.includes(a.id) && by[a.id]?.state === 'done'), off = AREAS.filter(a => focus.length && !focus.includes(a.id));
+    const cnt = l => sum(seen.map(a => (by[a.id].items || []).filter(i => lv(i.level) === l).length));
+    $('area-sec').hidden = !seen.length;
+    $('area-p').textContent = [[cnt('risk'), 'to act on'], [cnt('warn'), 'worth a look'], [cnt('ok'), 'fine']].filter(c => c[0]).map(c => c.join(' ')).join(', ') + '.' + (off.length ? ` Not checked: ${off.map(a => low(a.name)).join(', ')}.` : '');
+    $('areas').innerHTML = seen.map(a => `<article class="area"><div><h3>${e(a.name)}</h3>${by[a.id].summary ? `<p>${e(by[a.id].summary)}</p>` : ''}</div><ul>${(by[a.id].items || []).map(i => `<li class="${lv(i.level)}">${e(i.text)}</li>`).join('')}</ul></article>`).join('');
 
-    // options with basket
-    const op = R.options || [], u = (d && d.unit) || 'GB';
-    $('opts').innerHTML = op.length
-      ? `<div class="opts">${op.map((o, i) => `
-          <label class="opt" for="opt-${i}">
-            <input type="checkbox" id="opt-${i}" data-o="${i}">
-            <div><h3>${e(o.item)}</h3>${o.why ? `<p>${e(o.why)}</p>` : ''}<p>${o.choices ? `${e(o.choices)} · ` : ''}<span class="pick">${e(o.pick || '')}</span></p></div>
-            <div class="side">${isFinite(+o.size) && o.size !== '' && o.size != null ? `<span class="size">${e(fmt(+o.size))} ${e(u)}</span>` : o.impact ? `<span class="size">${e(o.impact)}</span>` : ''}${SAFE[o.safety] ? `<span class="chip ${o.safety}">${SAFE[o.safety]}</span>` : ''}</div>
-          </label>`).join('')}</div>
-        <div class="basket" aria-live="polite"><div><strong id="bsum">Nothing selected</strong> <span id="bsub"></span></div><button type="button" id="bgo" disabled>Copy request for Claude</button></div>`
-      : blank('No open choices', pi < 2 ? 'Large or judgement-call items will be listed here with a recommendation.' : 'Everything found has a clear recommendation in the steps.');
-
-    const dn = R.done || [];
-    $('done').innerHTML = dn.length
-      ? `<ul class="donel">${dn.map(x => `<li>${e(x.text)}${x.detail ? `<small>${e(x.detail)}</small>` : ''}</li>`).join('')}</ul>`
-      : blank('Nothing changed yet', 'The audit only reads. Changes appear here once you approve them.');
-
+    // choices lead while there is something to choose; results lead once finished
+    const order = ph === 'done' ? ['done-sec', 'opt-sec', 'next-sec', 'area-sec'] : ['opt-sec', 'next-sec', 'done-sec', 'area-sec'];
+    order.forEach(id => document.querySelector('main').append($(id)));
+    $('meta').textContent = R.meta || '';
     if (R.footer) $('foot').textContent = R.footer;
   };
 
-  const picked = () => [...document.querySelectorAll('.opt input:checked')].map(c => R.options[+c.dataset.o]);
-  const basket = () => {
-    const p = picked(), u = (R.disk && R.disk.unit) || 'GB', gb = p.reduce((s, o) => s + (isFinite(+o.size) ? +o.size : 0), 0);
-    if (!$('bsum')) return;
-    $('bsum').textContent = p.length ? `${p.length} selected` : 'Nothing selected';
-    $('bsub').textContent = p.length && gb ? `· up to ${fmt(gb)} ${u}` : p.length ? '' : '· tick the options you want';
-    $('bgo').disabled = !p.length;
+  const ago = () => {
+    const m = R.updated ? Math.round((Date.now() - new Date(R.updated)) / 60000) : NaN;
+    $('ago').textContent = isNaN(m) ? '' : m < 1 ? 'Updated just now' : m < 60 ? `Updated ${m} min ago` : m < 1440 ? `Updated ${Math.round(m / 60)} h ago` : `Updated ${new Date(R.updated).toLocaleDateString()}`;
   };
 
+  const pick = (o, yes) => { if (yes) mine.picks[o.item] = sig(o); else delete mine.picks[o.item]; save(); sync(); };
   document.addEventListener('change', ev => {
-    const c = ev.target.closest('.step input');
-    if (c) { const t = store.get('mac-cleanup-ticks', {}); if (c.checked) t[c.dataset.k] = 1; else delete t[c.dataset.k]; store.set('mac-cleanup-ticks', t); c.closest('.step').classList.toggle('done', c.checked); }
-    if (ev.target.closest('.opt input')) basket();
+    const c = ev.target;
+    if (c.dataset.o) pick(opts()[+c.dataset.o], c.checked);
+    if (c.dataset.k) { if (c.checked) mine.ticks[c.dataset.k] = 1; else delete mine.ticks[c.dataset.k]; save(); c.closest('.step').classList.toggle('done', c.checked); }
   });
-  document.addEventListener('click', async ev => {
-    const b = ev.target.closest('button[data-c], #bgo');
+  const copy = async (b, text, ok) => {
+    const was = b.dataset.was ??= b.textContent;
+    try { await navigator.clipboard.writeText(text); b.textContent = ok; } catch { b.textContent = 'Copy blocked by the browser'; }
+    setTimeout(() => { b.textContent = was; }, 2400);
+  };
+  document.addEventListener('click', ev => {
+    // tick from the map without the browser scrolling down to the row's checkbox
+    const plot = ev.target.closest('label.plot');
+    if (plot) { ev.preventDefault(); const o = opts()[+plot.dataset.i]; pick(o, !isOn(o)); return; }
+    const b = ev.target.closest('button');
     if (!b) return;
-    const u = (R.disk && R.disk.unit) || 'GB';
-    const text = b.id === 'bgo'
-      ? 'Please go ahead with these from the Mac cleanup report:\n' + picked().map(o => `- ${o.item}: ${o.pick || 'as recommended'}${isFinite(+o.size) && o.size != null ? ` (${fmt(+o.size)} ${u})` : ''}`).join('\n')
-      : R.next[+b.dataset.c].cmd;
-    const was = b.textContent;
-    try { await navigator.clipboard.writeText(text); b.textContent = b.id === 'bgo' ? 'Copied: paste it to Claude' : 'Copied'; }
-    catch { b.textContent = 'Copy blocked'; }
-    setTimeout(() => { b.textContent = was; }, 2200);
+    if (b.dataset.c) copy(b, (R.next || [])[+b.dataset.c].cmd, 'Copied');
+    if (b.id === 'go') copy(b, 'Please go ahead with these from the Mac cleanup report:\n' + opts().filter(isOn).map(o => `- ${o.item}: ${o.pick || 'as recommended'}${sizeOf(o) ? ` (${fmt(sizeOf(o))} ${unit()})` : ''}`).join('\n'), 'Copied. Now paste it to Claude');
+    if (b.id === 'clear') { mine.picks = {}; save(); sync(); }
+    if (b.id === 'safe') { opts().filter(o => o.safety === 'safe').forEach(o => { mine.picks[o.item] = sig(o); }); save(); sync(); }
+    if (b.id === 'sort') { bySize = !bySize; store.set('mac-cleanup-by-size', bySize); drawOptions(); sync(); }
+    if (b.id === 'theme') { store.set('mac-cleanup-theme', isDark() ? 'light' : 'dark'); theme(); }
   });
 
-  // theme toggle: follows the Mac until clicked, then remembers the choice
+  // theme: follows the system until the button is used, then remembers the choice
   const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></svg>';
   const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>';
   const sys = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (document.documentElement.dataset.theme || (sys.matches ? 'dark' : 'light')) === 'dark';
   const theme = () => {
-    const t = store.get('mac-cleanup-theme', null), dark = t ? t === 'dark' : sys.matches;
-    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
-    $('theme').innerHTML = dark ? SUN : MOON;
-    $('theme').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    $('theme').title = dark ? 'Light mode' : 'Dark mode';
+    const t = store.get('mac-cleanup-theme', null);
+    if (t) document.documentElement.dataset.theme = t;
+    $('theme').innerHTML = isDark() ? SUN : MOON;
+    $('theme').setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
   };
-  $('theme').addEventListener('click', () => {
-    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : sys.matches;
-    store.set('mac-cleanup-theme', dark ? 'light' : 'dark'); theme();
-  });
   sys.addEventListener('change', theme);
   theme();
 
-  let base = {};
+  const asPhase = (r, p) => {
+    const x = JSON.parse(JSON.stringify(r)), f = x.focus && x.focus.length ? x.focus : AREAS.map(a => a.id);
+    x.phase = p; x.updated = new Date().toISOString(); delete x.done; delete x.figures; x.focus = f;
+    if (p !== 'recommend') { delete x.options; delete x.next; delete x.disk; }
+    if (p === 'focus') { x.focus = []; delete x.areas; x.now = 'Choosing what to look at first.'; x.title = 'Mac cleanup'; }
+    if (p === 'audit') { x.now = 'Reading only. Nothing is being changed.'; x.title = 'Auditing your Mac'; x.areas = f.map((id, i) => i < 2 ? {...((r.areas || []).find(a => a.id === id) || {id}), state: 'done'} : {id, state: i === 2 ? 'running' : 'pending'}); }
+    if (p === 'recommend') { x.now = 'Nothing has been deleted yet.'; x.title = 'Your disk, and what could go'; if (x.disk) { x.disk.freeNow = x.disk.freeBefore; x.disk.reclaimed = []; } }
+    return x;
+  };
   const route = () => {
     const h = location.hash.startsWith('#preview-') ? location.hash.slice(9) : '';
-    R = ['focus', 'audit', 'recommend'].includes(h) ? preview(base, h) : base;
-    draw(); basket();
+    preview = ['focus', 'audit', 'recommend'].includes(h);
+    R = preview ? asPhase(base, h) : base;
+    mine = {run: String(base.run || base.title || 'run'), picks: {}, ticks: {}};
+    if (!preview) { adopt(store.get(KEY, null)); adopt(carried); }
+    draw();
   };
   addEventListener('hashchange', route);
   setInterval(ago, 30000);
+  const chartSize = new ResizeObserver(() => { if (R.disk) layout(); });
 
+  // ticks also travel through a live update of a published page, where storage may be missing
+  let carried = null;
+  const start = d => { carried = d && d.mine; route(); chartSize.observe($('chart')); };
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({mine}));
   let inline = {};
   try { inline = JSON.parse($('report-data').textContent); } catch {}
-  fetch('report.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(x => { base = x; route(); }, () => { base = inline; route(); });
+  fetch('report.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(x => { base = x; }, () => { base = inline; })
+    .then(() => hot?.ready ? hot.ready(start) : start(hot?.data));
 }
 </script>
 </body>

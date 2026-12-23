@@ -1,6 +1,7 @@
 {
- "title": "64 GB back, two choices left",
- "meta": "Example data · macOS · four areas",
+ "run": "2026-12-17T18:40:00-08:00",
+ "title": "64 GB back, five choices left",
+ "meta": "Example data from a Mac with four areas checked.",
  "updated": "2026-12-17T19:35:28-08:00",
  "phase": "act",
  "now": "Clearing approved caches.",
@@ -12,17 +13,8 @@
  ],
  "figures": [
   {
-   "label": "Free space",
-   "value": "142 → 206 GB",
-   "note": "+64 GB"
-  },
-  {
-   "label": "Removed",
+   "label": "Also removed",
    "value": "9 formulae, 3 casks"
-  },
-  {
-   "label": "Still open",
-   "value": "3 steps"
   }
  ],
  "areas": [
@@ -130,19 +122,31 @@
  ],
  "options": [
   {
+   "item": "Speech model, older version",
+   "why": "Last opened 7 weeks ago. The newer version stays.",
+   "size": 38,
+   "safety": "check",
+   "pick": "Delete"
+  },
+  {
    "item": "Downloads folder",
    "why": "Mostly installers and disk images.",
    "size": 18,
    "safety": "check",
-   "choices": "Review by size · leave",
    "pick": "Review the biggest files"
   },
   {
    "item": "Xcode device support files",
-   "why": "Re-downloaded when a device connects.",
+   "why": "Downloaded again when a device connects.",
    "size": 6.2,
    "safety": "safe",
-   "choices": "Delete · keep",
+   "pick": "Delete"
+  },
+  {
+   "item": "Python download cache",
+   "why": "Downloaded again when needed.",
+   "size": 4.1,
+   "safety": "safe",
    "pick": "Delete"
   },
   {
@@ -150,7 +154,6 @@
    "why": "Installed before the current owner; persistent root access.",
    "impact": "Security",
    "safety": "admin",
-   "choices": "Ask the admin · keep",
    "pick": "Ask the admin"
   }
  ],

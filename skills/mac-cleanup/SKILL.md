@@ -19,11 +19,12 @@ the script printed.
 
 ## The live report
 
-`assets/report.html` is a page that shows the whole run as it happens. It
-has a phase rail (focus, audit, recommend, act, verify) and a map of the five
-areas that fills in as each one is checked. It also shows disk space before and
-after, next steps the person can tick off, open options and a done list. Every
-section has a designed empty state.
+`assets/report.html` is a page that shows the whole run as it happens. During the
+audit it shows each area being checked. After that it draws the disk as a chart: files
+are land, free space is water, and every option with a `size` is a plot drawn to
+scale. The person ticks plots or rows, and a bar at the bottom totals them. Next
+steps, a done list and the findings follow. Empty sections and areas that were not
+checked stay hidden, so leave out what you don't have.
 
 **Use it when it earns its keep**: several areas, or more than about five things to
 choose between. For a small job (one area, a couple of caches) skip it and list the
@@ -39,6 +40,10 @@ findings in chat. If you do use it, start it in step 1 and keep it current:
 - **No publishing tool**: copy the template somewhere durable (e.g.
   `~/mac-cleanup-report.html`), write the JSON inline, and `open` it.
   Refresh it at each phase.
+- Set `run` once, at the start, to this run's start time, and keep it. Ticks are
+  remembered per `run`, so updating the page doesn't lose them, and a new cleanup never
+  starts with old ones. For the same reason keep each option's `item` and `pick`
+  wording stable while the person is choosing.
 - Set `updated` (ISO time with offset) and a one-line `now` every time. Mark
   areas `pending` → `running` → `done` during the audit; mark steps `doing` and
   `done` as you act.
@@ -46,10 +51,14 @@ findings in chat. If you do use it, start it in step 1 and keep it current:
   sizes vs. the change in free space), say so in `disk.note`.
 - Give each step an `owner` ("You", "Claude", "Admin"…) instead of assuming who
   manages the machine.
-- Give each option a numeric `size` (when it frees space) and a `safety` label
-  (`safe`, `check`, `admin`, `readonly`). The person ticks options on the page,
-  sees the total, and copies a ready-made request back to you. Treat that pasted
-  list as their approval for exactly those items.
+- Give each option a different name, a numeric `size` (when it frees space), a `safety`
+  label (`safe`, `check`, `admin`, `readonly`), and a `pick`: the one thing ticking it
+  asks for, as a verb ("Delete", "Ask the admin"). "Tick all safe items" ticks every
+  `safe` one, so use that label only for things that can be rebuilt or downloaded
+  again. Remove an option once it is done.
+- The person ticks options on the page, sees the total, and copies a ready-made request
+  back to you. Treat that pasted list as their approval for exactly those items.
+- Don't put free space in `figures`; the chart already shows it.
 - Preview the empty phases with `#preview-focus`, `#preview-audit` or
   `#preview-recommend` on the page URL.
 
