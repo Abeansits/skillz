@@ -26,13 +26,26 @@ description: When to use it, in one line.
 | [codebase-entropy-reduction](skills/codebase-entropy-reduction/SKILL.md) | Long-running /goal prompt that systematically refactors a codebase toward single sources of truth, deep modules, and enforced architecture. |
 | [design-grok-bot](skills/design-grok-bot/SKILL.md) | Design and create a new Grok Bot: pin one job, ask a few preferences, write the persona, then verify the live profile. |
 | [domain-nuance](skills/domain-nuance/SKILL.md) | When a craft request is vague, load one matching domain file and ask one clarifying question with 2–4 symptoms to choose from, each tied to its craft term. |
+| [hillclimb](skills/hillclimb/SKILL.md) | Improve one number step by step: freeze the measurement, change one thing, keep it or undo it, stop at a target or a cap. Adapted from pstack (MIT). |
+| [investigate](skills/investigate/SKILL.md) | Answer a question with evidence: go to the source, try to prove yourself wrong, mark how sure you are. For outside questions and for code. Adapted from pstack (MIT). |
 | [mac-cleanup](skills/mac-cleanup/SKILL.md) | Guided macOS maintenance: ask which areas matter, run a read-only audit (disk, startup items, unused packages, upgrades, suspicious software), recommend ranked next steps, act only on approval. |
 | [one-more](skills/one-more/SKILL.md) | Game design: find the moment that makes someone want another turn, change one cause, and replay it to check. Includes a fair two-build comparison protocol. |
+| [prove-it-works](skills/prove-it-works/SKILL.md) | Before saying "done", check the real result where the user will use it, and say what you saw. Adapted from pstack (MIT). |
 | [prove-service-live](skills/prove-service-live/SKILL.md) | Before claiming a service is live, probe the process that should be serving — a green build is not enough. |
+| [refactor](skills/refactor/SKILL.md) | Restructure code without changing what it does: pin the behavior, delete first, move in small steps, compare old and new. Adapted from pstack (MIT). |
 | [routine-healthcheck](skills/routine-healthcheck/SKILL.md) | Audit a fleet's scheduled and event routines for waste (too frequent, dead, duplicate, leftover). |
 | [security-audit](skills/security-audit/SKILL.md) | Source-first security review of a codebase, with a full audit workflow when one is explicitly requested. Adapted from Cloudflare's security-audit skill (MIT). |
 | [token-budget](skills/token-budget/SKILL.md) | Measure where an agent fleet's tokens go, rank fixes, and run a repeatable before/after check. |
 | [transcript-healthcheck](skills/transcript-healthcheck/SKILL.md) | Scan recent bot transcripts for user friction and propose skills, bots, or routines that would remove it. |
+
+## Use them in Claude
+
+`refactor`, `hillclimb`, `prove-it-works` and `investigate` also come as one plugin.
+
+- **Everywhere you use Claude:** in claude.ai, open Customize > Plugins, choose Add > Add marketplace, enter `Abeansits/skillz` and add the `skillz` plugin. Turn on "Sync automatically" to get later changes.
+- **Claude Code on one machine:** `/plugin install skillz --marketplace Abeansits/skillz`
+
+The list in `.claude-plugin/marketplace.json` picks which skills the plugin has.
 
 ## Spotlight: mac-cleanup
 
