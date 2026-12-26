@@ -1,0 +1,19 @@
+{
+  "name": "skillz",
+  "description": "Agent skills from Abeansits/skillz",
+  "owner": { "name": "Abeansits" },
+  "plugins": [
+    {
+      "name": "skillz",
+      "source": "./",
+      "description": "Refactor, hill climb, investigate and prove that it works",
+      "strict": false,
+      "skills": [
+        "./skills/refactor",
+        "./skills/hillclimb",
+        "./skills/prove-it-works",
+        "./skills/investigate"
+      ]
+    }
+  ]
+}
