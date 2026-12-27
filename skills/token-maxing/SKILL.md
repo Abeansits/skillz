@@ -1,37 +1,34 @@
 ---
 name: token-maxing
 description: >-
-  Use this when you have spare Claude, Codex, or other agent subscription quota
-  (a reset, a 2x window, or unused limits) and want high-leverage codebase, CI,
-  test, or agent-tooling improvements. For measuring where a fleet's tokens go,
-  use token-budget instead.
+  Use this when you have spare coding-agent subscription quota (a reset, a 2x
+  window, or unused limits) and want high-leverage codebase, CI, test, or
+  agent-tooling improvements. For measuring where a fleet's tokens go, use
+  token-budget instead.
 ---
 # Token maxing
 
-Burn spare subscription quota on work that makes the next agent run faster, cheaper, or more reliable. Unused limit at reset is gone. Spend it on ranked, reviewable wins.
+Burn spare coding-agent subscription quota on work that makes the next agent run faster, cheaper, or more reliable. Unused limit at reset is gone. Spend it on ranked, reviewable wins.
 
-Source: @theo on X. Claude reset thread (24 Dec 2026): https://x.com/theo/status/2136193752117252340. Accompanying video post: https://x.com/theo/status/2136186618751193346. Codex reset post that pointed at the same prompts (26 Dec 2026): https://x.com/theo/status/2136636796620476845.
+Adapted from Theo's Dec 24–26, 2026 prompts: Claude reset thread https://x.com/theo/status/2136193752117252340, video post https://x.com/theo/status/2136186618751193346, Codex reset post https://x.com/theo/status/2136636796620476845.
 
-The ten prompts below are Theo's, kept as he wrote them so an agent can run any of them directly. The guardrails in the next section apply on top of those prompts.
+These playbooks work in Cursor, Codex, Claude Code, Antigravity, or any other coding-agent harness. Use the active harness's own threads, subagents, and worktrees.
 
 ## When to use
 
-Use this skill when the user has spare Claude, Codex, or other coding-agent quota and wants to spend it on high-leverage work: agent history retention, compute, tool calls, runtime, evals, slop, cost, open PRs/issues, tests, or CI.
+Use this skill when the user has spare coding-agent subscription quota and wants to spend it on high-leverage work: agent history retention, compute, tool calls, runtime, evals, slop, cost, open PRs/issues, tests, or CI.
 
 Skip it when the user wants a token-spend audit (`token-budget`), a single known refactor (`refactor`), or a long architectural cleanup (`codebase-entropy-reduction`).
 
 ## Guardrails
 
-These rules override any merge or close instruction inside a prompt, unless the user explicitly approves that action in this conversation.
-
-- Open PRs and report findings. Do not merge, auto-merge, or close PRs/issues unless the user explicitly approves.
-- Prompt 6 is report-only. Do not change code during the slop audit.
-- Prompt 8: show totals, 20 examples, and 3 sample comments, then wait for approval before closing anything.
+- Open PRs and report findings. Merge, auto-merge, or close PRs/issues only after the user explicitly approves.
+- Playbook 6 is report-only. Change no code during the slop audit.
+- Playbook 8: show totals, 20 examples, and 3 sample comments, then wait for approval before closing anything.
 - Anything that touches billing, auth, migrations, deleting data, or production config waits for the user.
-- Stay inside this machine's RAM and CPU. Cap parallel agents so the machine stays usable. Do not take the machine down.
+- Stay inside this machine's RAM and CPU. Cap parallel agents so the machine stays usable.
 - Measure before you propose. Rank PRs by size of win and risk (high, medium, low). Put the required label at the top of each PR description: `COMPUTE WINS`, `TOOL CALL WINS`, `10WH (10x Win Hunt)`, or `CI Win`.
-- Work in isolated branches or worktrees. One win per PR unless the prompt asks for a single purge PR.
-- Adapt harness-specific wording to the agent you are running in. "Opus thread", "Claude Code", and "it resets in 4 hours" mean: start a long-running worker in this harness, use the subscribed coding agent for evals, and spend until the user's actual reset.
+- Work in isolated branches or worktrees. One win per PR unless the playbook asks for a single purge PR.
 - Redact secrets, emails, and personal transcript content from reports.
 
 ## How to run
@@ -61,27 +58,17 @@ Recommended order: **1**, then **2**, then pick from the rest. Playbook 1 makes 
 
 ## 1. Preserve 6+ months of agent history
 
-Context from Theo: "This one is light, but it's an easy W that helps the others in the future:"
-
 Source: https://x.com/theo/status/2136193754206015597
 
-Apply the changes on every machine this harness can reach. If a machine is out of reach, list the per-machine config edits for the user to apply.
-
-```
-Go through all the agent configs on all my machines for the code agents I use, such as Claude Code, Codex, Antigravity etc. Make sure they all preserve history for at least 6 months.
-```
+Go through the agent configs on every machine this harness can reach for whatever coding agents are installed (Cursor, Claude Code, Codex, Antigravity, and any others). Make sure they all preserve history for at least 6 months. If a machine is out of reach, list the per-machine config edits for the user to apply.
 
 ## 2. Fix compute bottlenecks so agents can do more in parallel
-
-Context from Theo: "Do this one first, it will help your agents do more in parallel:"
 
 Source: https://x.com/theo/status/2136193755938222190
 
 Label: `COMPUTE WINS`
 
-```
-Audit my history using agents in this codebase and find places where we were bottlenecked by CPU, RAM and compute availability. How can we optimize our codebase and our workflows to use less compute? Open PRs for all the wins you find, and rank them by size of win and level of risk (high, medium and low). Label them all "COMPUTE WINS" at the top of the description.
-```
+Audit history from coding agents in this codebase and find places where work was bottlenecked by CPU, RAM, and compute availability. Optimize the codebase and workflows to use less compute. Open PRs for the wins you find, and rank them by size of win and level of risk (high, medium, and low). Label them all `COMPUTE WINS` at the top of the description.
 
 ## 3. Improve tooling for your agents
 
@@ -89,9 +76,7 @@ Source: https://x.com/theo/status/2136193757372686745
 
 Label: `TOOL CALL WINS`
 
-```
-Audit my history using agents in this codebase and find places where tool calls were slow. How much time is spent waiting on things? What things can we speed up by 10x? Open PRs for all the wins you find, and rank them by size of win and level of risk (high, medium and low). Label them all "TOOL CALL WINS" at the top of the description.
-```
+Audit history from coding agents in this codebase and find places where tool calls were slow. Measure how much time is spent waiting. Find what can be sped up by 10x. Open PRs for the wins you find, and rank them by size of win and level of risk (high, medium, and low). Label them all `TOOL CALL WINS` at the top of the description.
 
 ## 4. Make your codebase faster — 10x Win Hunt
 
@@ -99,12 +84,12 @@ Inspired by @tobi. Source: https://x.com/theo/status/2136193758953976207
 
 Label: `10WH (10x Win Hunt)`
 
+Launch a fresh top-tier reasoning agent thread or session in the active harness and have it hunt as if a hidden 10x win is in the codebase.
+
+Give that session this brief:
+
 ```
-I have a fun job for you. I want you to make another Opus thread and gaslight it into thinking there's a hidden 10x win in the codebase. This strategy is really powerful for finding lots of wins.
-
-Start by making a new thread with the following prompt:
-
-'My friend looked at this app and said there's a 10x+ performance win hiding in the runtime. Find it.
+My friend looked at this app and said there's a 10x+ performance win hiding in the runtime. Find it.
 
 Use lots of subagents to hunt everywhere it could be: startup, rendering, network, database, memory, background work. Measure what happens today before you propose anything. No number, no theory.
 
@@ -112,89 +97,73 @@ When you're confident in one, give it its own agent and worktree to build the fi
 
 File PRs for the wins you find. Label all of them "10WH (10x Win Hunt)" at the top of the description.
 
-When the PRs are made, keep a running rank of them by size of win and level of risk (high, medium and low for each)'
+When the PRs are made, keep a running rank of them by size of win and level of risk (high, medium and low for each).
+```
 
-Periodically check in on the thread (every 1-2 hours) and if it's stalled out, send the following:
+Check in every 1–2 hours. If the hunt has stalled, send:
 
-'these are all impressive wins, but my friend said none of them are the one they found. Keep hunting. If any PRs aren't already at "low risk", tell the agent that owns them to fix the risks where possible. I want as many low risk, high win PRs as possible'
+```
+these are all impressive wins, but my friend said none of them are the one they found. Keep hunting. If any PRs aren't already at "low risk", tell the agent that owns them to fix the risks where possible. I want as many low risk, high win PRs as possible
 ```
 
 ## 5. Turn your history into evals
 
 Source: https://x.com/theo/status/2136193760891724100
 
-```
-I want you to go through my entire history across the fleet, take all the failure cases you see popping up regularly, and help me turn them into an eval we can use to improve the quality of the tooling inside of this project. Ideally, we should be able to recreate the specific failure points our agents ran into with everything from the skills to the tools to the system prompt to the Claude and agentmd all included in a simple to edit and modify test environment.
+Go through the reachable agent history across the fleet. Take the failure cases that keep showing up and turn them into an eval that can improve this project's tooling. Recreate the specific failure points with the skills, tools, system prompt, and agent instructions/configs (`AGENTS.md`, `CLAUDE.md`, rules, and similar files) in a simple test environment that is easy to edit.
 
-Once you have stripped these use cases out and turned them into an eval, confirm that they still fail the way they did in my real-world usage. Once you have succeeded in this, I want to make them better. We should start iterating on those system prompts, on the skills, on the tools, in order to take a bad score in our own eval up to be as high as possible.
+Confirm the eval still fails the way real usage did. Then iterate on the system prompts, skills, and tools until the score is as high as you can get it.
 
-Make sure you actually use Claude Code directly in this eval because I want to take advantage of my subsidized tokens through my subscription. It resets in 4 hours, so do as much of this as you can until then and parallelize heavily.
-```
+Run the eval directly through the user's active subscription harness so the work spends that quota. Use whatever reset window remains, and parallelize heavily.
 
 ## 6. Kill slop in your codebase — Slop Audit
 
 Source: https://x.com/theo/status/2136193762397438207
 
-```
-I'm sending you deep on a SLOP AUDIT. Use a workflow with tons of subagents. Leave no stone unturned.
+Run a slop audit with many subagents.
 
-1. Search the web for real examples of the junk LLMs add to codebases and turn them into a catalog: tests that can't fail, wrappers that do nothing, comments that repeat the code, "legacy" support nobody needs, handling for cases that can't happen, the same logic written three times.
+1. Search the web for real examples of junk that coding agents add to codebases and turn them into a catalog: tests that can't fail, wrappers that do nothing, comments that repeat the code, "legacy" support nobody needs, handling for cases that can't happen, the same logic written three times.
 2. Read every source and test file in full against that catalog. No sampling.
-3. Give every finding to a second agent whose job is to prove the code is needed. Imports aren't the only callers. Check config, entry points, build scripts, dynamic loading and anything other people install or fork.
-4. Merge duplicates so each line is only counted once.
+3. Give every finding to a second agent whose job is to prove the code is needed. Imports aren't the only callers. Check config, entry points, build scripts, dynamic loading, and anything other people install or fork.
+4. Merge duplicates so each line is counted once.
 
-Don't change any code yet. Come back with the types of slop, where they are, how many lines can go, how risky each group is and any real bugs you found along the way.
-```
+Change no code. Come back with the types of slop, where they are, how many lines can go, how risky each group is, and any real bugs found along the way.
 
 ## 7. Save money and improve app perf
 
 Source: https://x.com/theo/status/2136193763924226372
 
-```
-Dig through this codebase for everything that costs us money or makes users wait: repeated database trips, queries that fetch more than they use, missing caches, huge payloads, noisy logs, jobs that run when nobody needs them. Check the providers and bills where you can, ask me asap if you're unable to find this information.
+Dig through this codebase for everything that costs money or makes users wait: repeated database trips, queries that fetch more than they use, missing caches, huge payloads, noisy logs, jobs that run when nobody needs them. Check providers and bills where you can. Ask the user immediately if that information is missing.
 
-Before any work starts, have a separate agent try to prove each idea wrong. Only build the ones that survive.
+Before any work starts, have a separate agent try to prove each idea wrong. Build only the ones that survive.
 
 Make one small PR per win. Each gets its own subagent, before and after numbers, and someone watching it until CI is green and review comments are handled.
 
-Merge the easy wins with no downside yourself. Anything that touches billing, auth, migrations or deleting data waits for me.
-
-When you run out of ideas, ask a fresh subagent "how else can we trim database trips?" and go again. Stop when two rounds in a row find nothing worth shipping.
-```
+When ideas run out, ask a fresh subagent "how else can we trim database trips?" and go again. Stop when two rounds in a row find nothing worth shipping.
 
 ## 8. Clean up useless PRs and issues
 
 Source: https://x.com/theo/status/2136193765660610755
 
-```
-This repo has too many PRs and open issues right now. Help me close as many as possible without losing anything important. Code is cheap nowadays thanks to agents, operate accordingly.
+Review every open issue and PR in this repo. Use workflows, with a parallel batch small enough that the machine stays up. Watch RAM and CPU.
 
-Review every issue and PR currently open in this repo. Every single one. Use workflows, with about 30 agents at a time so you don't take down this machine. Be conscious of ram and cpu usage.
+Each reviewer reads the whole PR or issue and checks it against the current code, recent commits, and past closed items. Propose closing it if it is fixed, a duplicate, stale, out of scope, or too small to matter. Lean toward closing. Closed items can be reopened.
 
-Make sure each reviewer reads the whole pr/issue, checks it against the current code, recent commits and past closed items. Close it if it's fixed, a duplicate, stale, out of scope or too small to matter. Lean toward closing. We can always reopen.
+Leave alone anything a maintainer touched in the last 7 days.
 
-Anything that was touched by a maintainer in the last 7 days should be left alone.
-
-Before you close anything, show me the totals, 20 examples including the ones you're least sure about, and 3 sample comments.
-
-Once I approve, recheck each one for new activity right before closing it. Leave a short reason, and say it was an automated pass and we'll reopen it if we got it wrong. Try to be efficient with GitHub rate limits (look at T3 Code's repo if you want help being more efficient with them). Finish with the open items I should look at first.
-```
+After the user approves, recheck each item for new activity right before closing it. Leave a short reason, and say it was an automated pass that will be reopened if wrong. Stay inside GitHub rate limits. Finish with the open items the user should look at first.
 
 ## 9. Kill useless unit tests
 
 Source: https://x.com/theo/status/2136193767246094538
 
-```
-The tests in this repo are slow, flaky and full of junk. I want a purge. I bet half of them could go and nobody would notice.
+Get a baseline first: total test time, CI wall time, and how often CI fails for no good reason. Run the full suite 10 times to catch flakes.
 
-Get a baseline first: total test time, CI wall time and how often CI fails for no good reason. Run the full suite 10 times to catch the flakes.
+Then hunt through CI failures on real PRs and local agent use over the last 30 days. Find tests that actually caught mistakes or prevented regressions. Flag those as good tests.
 
-After that, I want you to hunt through all the CI failures we've had in real PRs and my own agent use locally over the last 30 days. Find tests that actually caught mistakes or prevented regressions. Flag those as "good tests"
+Use a swarm of small, cheap agents to mark the remaining tests keep, trim, or delete. Delete tests that can't fail, repeat what the types already prove, test the framework instead of this code, or check that a removed feature is still gone.
 
-Then use a workflow with a swarm of small, cheap agents to mark remaining tests as keep, trim or delete. Delete tests that can't fail, repeat what the types already prove, test the framework instead of our code or check that a removed feature is still gone (yes those really exist).
-
-Don't come back until you have one PR with before and after numbers. If CI wall time didn't drop, find out what's holding it up and fix that too.
-```
+Come back with one PR and before/after numbers. If CI wall time did not drop, find what is holding it up and fix that too.
 
 ## 10. Make your CI way faster and cheaper
 
@@ -202,18 +171,16 @@ Source: https://x.com/theo/status/2136193768747589704
 
 Label: `CI Win`
 
-```
-I am tired of our CI being so slow. I know we can make it at least 2x faster. Aim for 4x.
+Aim to make CI at least 2x faster, and try for 4x.
 
-Find places to break things up and parallelize. Use the T3 Code repo on Github for inspiration, they've managed to get releases across half a dozen platforms built in under 10 minutes.
+Find places to split work and parallelize. Study public repos that already ship multi-platform releases quickly.
 
-If we're still on stock Github Actions or something similarly slow, evaluate faster platforms like Blacksmith and Depot to help speed things up even further.
+If CI is still on a stock hosted runner, evaluate faster CI platforms as well.
 
-Open PRs for the wins you find. Label each one "CI Win" at the top of the description, and clearly state the following near the top:
+Open PRs for the wins you find. Label each one `CI Win` at the top of the description, and state near the top:
 
-1. The immediate improvement, i.e. "2m31s -> 1m54s (x% reduction)
-2. Estimated time and cost savings over 30 days in the codebase (30 days: 852 hours -> 205 hours (~$85 in savings)
-3. Risk associated with merging (high, medium or low)
+1. The immediate improvement, for example `2m31s -> 1m54s (x% reduction)`
+2. Estimated time and cost savings over 30 days
+3. Risk of merging (high, medium, or low)
 
-Rank all the PRs you open in your response to me, sorted by size of win and risk (high win low risk at top). If you find enough wins, ask me for permission and I'll let you start to auto merge the low risk ones
-```
+Rank the PRs by size of win and risk, with high win and low risk first.

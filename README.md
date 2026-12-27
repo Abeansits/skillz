@@ -36,7 +36,7 @@ description: When to use it, in one line.
 | [routine-healthcheck](skills/routine-healthcheck/SKILL.md) | Audit a fleet's scheduled and event routines for waste (too frequent, dead, duplicate, leftover). |
 | [security-audit](skills/security-audit/SKILL.md) | Source-first security review of a codebase, with a full audit workflow when one is explicitly requested. Adapted from Cloudflare's security-audit skill (MIT). |
 | [token-budget](skills/token-budget/SKILL.md) | Measure where an agent fleet's tokens go, rank fixes, and run a repeatable before/after check. |
-| [token-maxing](skills/token-maxing/SKILL.md) | Spend spare Claude/Codex quota on ranked codebase, CI, test, and agent-tooling wins. Ten playbooks from Theo's Dec 2026 thread. |
+| [token-maxing](skills/token-maxing/SKILL.md) | Spend spare coding-agent quota on ranked codebase, CI, test, and agent-tooling wins. Ten playbooks adapted from Theo's Dec 2026 thread. |
 | [transcript-healthcheck](skills/transcript-healthcheck/SKILL.md) | Scan recent bot transcripts for user friction and propose skills, bots, or routines that would remove it. |
 
 ## Use them in Claude
