@@ -16,7 +16,7 @@ The ten prompts below are Theo's, kept as he wrote them so an agent can run any 
 
 ## When to use
 
-Use this skill when the user has spare Claude, Codex, or other coding-agent quota and wants to spend it on the current repo: compute, tool calls, runtime, evals, slop, cost, open PRs/issues, tests, or CI.
+Use this skill when the user has spare Claude, Codex, or other coding-agent quota and wants to spend it on high-leverage work: agent history retention, compute, tool calls, runtime, evals, slop, cost, open PRs/issues, tests, or CI.
 
 Skip it when the user wants a token-spend audit (`token-budget`), a single known refactor (`refactor`), or a long architectural cleanup (`codebase-entropy-reduction`).
 
@@ -24,11 +24,11 @@ Skip it when the user wants a token-spend audit (`token-budget`), a single known
 
 These rules override any merge or close instruction inside a prompt, unless the user explicitly approves that action in this conversation.
 
-- Open PRs and report findings. Do not merge, auto-merge, or close PRs/issues unless the user explicitly approves. On a shared repo, wait even if a prompt says to merge easy wins.
+- Open PRs and report findings. Do not merge, auto-merge, or close PRs/issues unless the user explicitly approves.
 - Prompt 6 is report-only. Do not change code during the slop audit.
 - Prompt 8: show totals, 20 examples, and 3 sample comments, then wait for approval before closing anything.
 - Anything that touches billing, auth, migrations, deleting data, or production config waits for the user.
-- Stay inside this machine's RAM and CPU. Cap parallel agents (about 30 at a time for the PR/issue pass). Do not take the machine down.
+- Stay inside this machine's RAM and CPU. Cap parallel agents so the machine stays usable. Do not take the machine down.
 - Measure before you propose. Rank PRs by size of win and risk (high, medium, low). Put the required label at the top of each PR description: `COMPUTE WINS`, `TOOL CALL WINS`, `10WH (10x Win Hunt)`, or `CI Win`.
 - Work in isolated branches or worktrees. One win per PR unless the prompt asks for a single purge PR.
 - Adapt harness-specific wording to the agent you are running in. "Opus thread", "Claude Code", and "it resets in 4 hours" mean: start a long-running worker in this harness, use the subscribed coding agent for evals, and spend until the user's actual reset.
@@ -36,7 +36,7 @@ These rules override any merge or close instruction inside a prompt, unless the 
 
 ## How to run
 
-1. Confirm the repo, the remaining quota window, and whether the user already picked playbooks.
+1. Confirm the repo, the remaining quota window, whether the user already picked playbooks, and what agent history, CI logs, and other machines you can actually reach. If a source is missing, say so and do not invent numbers.
 2. If they did not pick, show the menu. Recommend starting with playbooks 1 and 2, then let them choose one or more of the rest.
 3. Run the chosen playbooks. Parallelize independent hunts. Keep a running rank of PRs.
 4. Stop when the quota window ends, two hunt rounds find nothing worth shipping, or the user says stop.
@@ -48,7 +48,7 @@ Recommended order: **1**, then **2**, then pick from the rest. Playbook 1 makes 
 
 | # | Playbook | Default output | Source |
 | --- | --- | --- | --- |
-| 1 | Preserve 6+ months of agent history | Config changes, reported | https://x.com/theo/status/2136193754206015597 |
+| 1 | Preserve 6+ months of agent history | Config changes on reachable machines; report the rest | https://x.com/theo/status/2136193754206015597 |
 | 2 | Fix compute bottlenecks | PRs labeled `COMPUTE WINS` | https://x.com/theo/status/2136193755938222190 |
 | 3 | Speed up slow tool calls | PRs labeled `TOOL CALL WINS` | https://x.com/theo/status/2136193757372686745 |
 | 4 | 10x Win Hunt | PRs labeled `10WH (10x Win Hunt)` | https://x.com/theo/status/2136193758953976207 |
@@ -64,6 +64,8 @@ Recommended order: **1**, then **2**, then pick from the rest. Playbook 1 makes 
 Context from Theo: "This one is light, but it's an easy W that helps the others in the future:"
 
 Source: https://x.com/theo/status/2136193754206015597
+
+Apply the changes on every machine this harness can reach. If a machine is out of reach, list the per-machine config edits for the user to apply.
 
 ```
 Go through all the agent configs on all my machines for the code agents I use, such as Claude Code, Codex, Antigravity etc. Make sure they all preserve history for at least 6 months.
@@ -133,8 +135,6 @@ Make sure you actually use Claude Code directly in this eval because I want to t
 
 Source: https://x.com/theo/status/2136193762397438207
 
-Report only. Do not change code until the user picks findings to act on.
-
 ```
 I'm sending you deep on a SLOP AUDIT. Use a workflow with tons of subagents. Leave no stone unturned.
 
@@ -149,8 +149,6 @@ Don't change any code yet. Come back with the types of slop, where they are, how
 ## 7. Save money and improve app perf
 
 Source: https://x.com/theo/status/2136193763924226372
-
-The original prompt says to merge easy wins. Under this skill, open the PRs and wait for the user to approve any merge.
 
 ```
 Dig through this codebase for everything that costs us money or makes users wait: repeated database trips, queries that fetch more than they use, missing caches, huge payloads, noisy logs, jobs that run when nobody needs them. Check the providers and bills where you can, ask me asap if you're unable to find this information.
@@ -167,8 +165,6 @@ When you run out of ideas, ask a fresh subagent "how else can we trim database t
 ## 8. Clean up useless PRs and issues
 
 Source: https://x.com/theo/status/2136193765660610755
-
-Wait for approval before closing. Leave anything a maintainer touched in the last 7 days.
 
 ```
 This repo has too many PRs and open issues right now. Help me close as many as possible without losing anything important. Code is cheap nowadays thanks to agents, operate accordingly.
@@ -205,8 +201,6 @@ Don't come back until you have one PR with before and after numbers. If CI wall 
 Source: https://x.com/theo/status/2136193768747589704
 
 Label: `CI Win`
-
-The original prompt says to ask permission before auto-merging low-risk PRs. Under this skill, wait for that permission. Do not merge on your own.
 
 ```
 I am tired of our CI being so slow. I know we can make it at least 2x faster. Aim for 4x.
