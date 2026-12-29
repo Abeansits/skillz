@@ -1,6 +1,6 @@
 # AI Agents, Evals & Prompt Systems — Nuance & Craft Levers
 
-Use this file to turn a vague agent-quality/speed/cost request into the 2–4 real craft levers behind it, then ask one clarifying question. Push toward measuring before changing: most "make it smarter" asks need an eval before a fix.
+Use this file to turn a vague agent-quality/speed/cost request into the 2–4 real craft levers behind it. SKILL.md says when to fix, build or ask. Push toward measuring before changing: most "make it smarter" asks need an eval before a fix.
 
 ## Vague Ask → Concrete Craft Options
 

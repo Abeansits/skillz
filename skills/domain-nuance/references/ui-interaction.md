@@ -1,6 +1,6 @@
 # Frontend UI & Interaction Polish — Nuance & Craft Levers
 
-Use this file to turn a vague UI complaint into the 2–4 real craft levers behind it, then ask one clarifying question. Durations are starting points: small UI transitions often land around 120–250 ms; large surfaces (modals, drawers) around 250–400 ms.
+Use this file to turn a vague UI complaint into the 2–4 real craft levers behind it. SKILL.md says when to fix, build or ask. Durations are starting points: small UI transitions often land around 120–250 ms; large surfaces (modals, drawers) around 250–400 ms.
 
 ## Vague Ask → Concrete Craft Options
 

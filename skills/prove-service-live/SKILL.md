@@ -1,5 +1,5 @@
 ---
-name: Prove service live
+name: prove-service-live
 description: >-
   Use this when claiming a web service, worker, or deploy is up, live, running,
   healthy, or deployed — before telling anyone it is. Also use after a merge
@@ -36,4 +36,4 @@ Do not say it is live until the probe passes. Say "building", "deploy started", 
 
 ## Related
 
-Pairs with a proof-required-done engineering rule. Prefer Cursor cloud agents for repo code; this skill is the gate after merge/deploy, not a substitute for tests.
+`prove-it-works` covers everything else you build or fix. This skill is the check after a merge or deploy, not a substitute for tests.

@@ -1,8 +1,20 @@
 # Video Editing & Motion — Nuance & Craft Levers
 
-Use this file to turn a vague edit request into the 2–4 real craft levers behind it, then ask one clarifying question. Timings are starting points at typical frame rates (e.g. 12 frames ≈ 0.5 s at 24 fps, 0.4 s at 30 fps).
+Use this file to turn a vague edit request into the 2–4 real craft levers behind it. SKILL.md says when to fix, build or ask. Timings are starting points at typical frame rates (e.g. 12 frames ≈ 0.5 s at 24 fps, 0.4 s at 30 fps).
 
 ## Vague Ask → Concrete Craft Options
+
+### "I watched the whole thing and it made no sense" / "why would they do that?"
+- **Cause and effect** — Retell the beats using “because” and “so.” Find the first link you had to invent. Restore the action, sound or line that supplies it. For a mechanism, show the part that makes the next part move.
+- **Motivation and stakes** — What does the character want right now, and what could they lose? If an easier choice seems obvious, show what rules it out while the decision is still open.
+- **Point of view** — Track what the audience knows separately from what each character knows. A cutaway can show us a fire downstairs. Let the alarm reach the upstairs bedroom before the sleeper bolts upright.
+
+### "the ending falls flat" / "the twist feels random"
+- **Setup and payoff** — Work backward from the last beat. Which earlier detail gives it meaning? Let us notice that detail once in ordinary use so we can recognize what changed.
+- **Reveal timing** — Check picture, sound and captions together. A caption can spoil a joke before the speaker gets there. Split the line so the punchline appears as it’s spoken, then replay through the reaction.
+- **Consequence** — Give the outcome a visible or audible beat. If a red light meant “on air,” leaving it lit during a private confession suggests the audience heard everything. Keep the light on if that’s the twist.
+
+**Story check** — Try the rough cut or timed boards before polishing. When a fresh viewer is available, ask “What happened, and why?” before sharing the intended ending. Compare their retelling with the clues in the cut. Preserve deliberate mystery. Fix any missing link the viewer needs to understand the payoff.
 
 ### "make the transition smoother"
 - **J-cut** — the next clip's audio starts before its picture; the ear leads the eye, so the scene change feels natural.

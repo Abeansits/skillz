@@ -1,40 +1,38 @@
 ---
 name: domain-nuance
-description: "Use when a request touches 3D games, video editing/motion, UI/interaction polish, systems/backend architecture, AI agents/evals, audio/sound design, data visualization/dashboards, security/auth, technical writing/RFCs/specs, or performance/profiling AND is vague or underspecified (e.g. 'make it smoother', 'feels floaty', 'tighten the cut', 'make it more reliable', 'make the agent smarter', 'sounds muddy', 'chart is too busy', 'make it more secure', 'doc is too long', 'benchmark is flaky'). Loads only the matching domain file and asks one clarifying question whose 2-4 options are symptoms the user can recognize, each tied to its craft term."
+description: "Load before acting on feedback about how something feels, looks, sounds, reads or holds up, in games, web/app UI, video, audio, charts, backend, AI agents, security, docs or performance. Covers casual reactions and open-ended asks: 'feels floaty', 'camera is laggy', 'too hard', 'make it more fun', 'looks cheap', 'do a design pass', 'make it epic', 'sounds muddy', 'tighten the cut', 'the ending makes no sense', 'chart is too busy', 'make it more reliable', 'make the agent smarter', 'doc is too long'. Gives the domain's craft terms, causes to check and mistakes to avoid, and says when to just fix it, pick good defaults or ask one question. Use it together with design, art or build skills; they don't replace it. Skip exact instructions (a named technique or value), factual questions and routine chores."
 ---
 
-# Domain Nuance — ask the expert question, don't guess
+# Domain Nuance — bring the expert's levers, ask only when it matters
 
-Goal: when a request is vague inside a craft domain, bring that domain's real levers into the conversation so the user can say exactly what they mean, and picks up the vocabulary naturally.
+Goal: when someone reacts to how a thing feels, looks, sounds or holds up, bring that domain's real levers into the work. Fix what you can find, choose well where they left it open, and ask one good question when only they can answer. They pick up the vocabulary naturally along the way.
 
-## 1. Decide whether to fire
-Fire only if BOTH are true:
-- The task touches one of the 10 domains below.
-- The ask is underspecified: a feel/quality word with several distinct craft meanings ("smoother", "floaty", "janky", "flat", "dead", "cluttered", "reliable", "smarter", "faster", "pop").
+## 1. Choose how to respond
+Load the domain file first (section 2), then look at what's there: the code, timeline, asset, page or running game. Then pick one:
 
-Inspect first: if the code, timeline, or asset is right in front of you and the root cause is obvious (e.g. a component animating `height`/`top` on scroll, or a missing timeout), diagnose and fix it instead of asking a nuance question. Fire ONLY when 2+ plausible levers remain *after* inspecting what's there, AND the choice materially changes the build (not reversible micro-tweaks).
+- **Fix.** One cause explains the complaint, such as a component animating `height`/`top` on scroll, or a missing timeout. Fix it and name the lever in one line. No question.
+- **Build.** The ask is open-ended and leaves the choices to you ("make it more fun", "do a design pass", "make it epic"). Pick the 2–4 levers that would change this thing most, say which in a line or two, and do them. If they asked for ideas, give the ideas and stop there.
+- **Ask.** Two or more plausible levers remain after looking, they lead to clearly different results, and a wrong guess would waste real work. Ask one question (section 3).
 
-Measure first: in performance, backend, security, and AI agent work, the cause is something to find, not something to ask the user. Gather evidence before asking: a profile or trace, logs, a query plan, a read of the auth path, repeated runs of the failing task. Then:
+Measure first in performance, backend, security and AI agent work: the cause is something to find, not something to ask the user. Gather a profile or trace, logs, a query plan, a read of the auth path, or repeated runs of the failing task. Then:
 - If the evidence points to one cause, fix it.
 - If a real tradeoff remains (cost vs speed, stale data vs load, strictness vs convenience), ask about that tradeoff.
 - If you can't get the evidence, say what's missing. Your one question may ask for it.
 
 Never ask the user to guess a root cause you could check. Keep checks safe: no load tests or security probes against live systems without permission.
 
-Do NOT fire (just do the work) if:
-- The user already named the technique or gave concrete specs ("add a 12-frame ease-out", "set coyote time to 100 ms").
-- The ask is a factual question, a pure bug fix, or has one obvious interpretation in context.
-- Inspection shows an obvious root cause with one clear fix.
-- The user said "just pick", "you decide", or is in a hurry; choose the sensible default and state it in one line.
+Don't ask if:
+- The user named the technique or gave specs ("add a 12-frame ease-out", "set coyote time to 100 ms"). Do that.
+- The user said "just pick", "you decide", or is in a hurry. Choose the sensible default and state it in one line.
 - You already asked a nuance question for this request.
-- Session decay: the user has skipped or said "just pick" twice in this session. For the rest of the session, stop asking nuance questions; pick the default and state it in one line.
+- The user has skipped or said "just pick" twice this session. For the rest of the session, pick the default and state it in one line.
 
 ## 2. Pick ONE domain file
 | Signal in the task | File |
 | --- | --- |
-| gameplay, movement, camera, combat, shaders, game animation, frame rate | references/3d-games.md |
-| cuts, timeline, pacing, transitions, color grade, footage | references/video-editing.md |
-| web/app UI, components, interactions, layout, loading states | references/ui-interaction.md |
+| gameplay, movement, camera, combat, difficulty, fun and pacing, shaders, game animation, frame rate, multiplayer lag (2D or 3D) | references/3d-games.md |
+| video storytelling, character motivation, setup and payoff, cuts, timeline, pacing, transitions, color grade, footage | references/video-editing.md |
+| web/app UI, visual design, color, components, interactions, layout, loading states | references/ui-interaction.md |
 | backend, services, APIs, databases, reliability, scaling, observability | references/systems-architecture.md |
 | LLM apps, agents, prompts, tools, RAG, evals, model cost/latency | references/ai-agents-evals.md |
 | mixing, EQ, dynamics, sound design, SFX, foley, voice clarity, loudness/mastering | references/audio-sound-design.md |
@@ -45,7 +43,7 @@ Do NOT fire (just do the work) if:
 
 Load ONLY that single file (via `Skill` with `file: "references/<domain>.md"`, or reading it from the skill directory). Never load multiple files. If two domains plausibly fit (e.g. "smoother" on an animated web page vs a video, or "slow" in backend architecture vs CPU profiling), use what is actually being worked on; if still unclear, make the domain itself the one question.
 
-## 3. Ask ONE question
+## 3. If you ask, ask ONE question
 - Find the closest vague ask in the file's "Vague Ask → Concrete Craft Options".
 - Turn its levers into symptoms. The files list fixes, but the user knows what they noticed, not which fix they need.
 - Ask one short question with 2–4 options, each: what the user would see, hear, or feel → **term** for the fix. Someone who has never heard the term should still be able to choose. Add concrete numbers only when useful.
@@ -67,8 +65,9 @@ Example (plain-text fallback):
 - Apply the chosen lever(s). If the user says "you pick", skips, or doesn't answer, use the default and say which one you used.
 - If the user answers with their own words, map the symptom they describe to the nearest lever and proceed; don't re-ask.
 - Hard cap: one nuance question per request. Never chain clarifications.
-- If skips + "just pick" answers reach two in this session, apply the session decay rule in section 1.
+- If skips + "just pick" answers reach two in this session, apply the "don't ask" rule in section 1.
 
 ## 5. While doing the work
-- Use the file's "Anti-Patterns to Catch" as a quick self-check before finishing.
+- If another skill also fits (frontend design, game art), use both: it shapes the look, this one supplies the levers and checks.
+- Use the file's "Anti-Patterns to Catch", and its "Check Before You Call It Done" if it has one, before finishing.
 - Pull extra terms from "High-Leverage Vocabulary Quick Reference" only if they matter to the implementation.

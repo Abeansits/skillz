@@ -1,6 +1,6 @@
 # Data Visualization & Dashboards — Nuance & Craft Levers
 
-Use this file to turn a vague chart/dashboard complaint into the 2–4 real craft levers behind it, then ask one clarifying question. Treat chart choices as tradeoffs about the comparison the reader needs to make.
+Use this file to turn a vague chart/dashboard complaint into the 2–4 real craft levers behind it. SKILL.md says when to fix, build or ask. Treat chart choices as tradeoffs about the comparison the reader needs to make.
 
 ## Vague Ask → Concrete Craft Options
 

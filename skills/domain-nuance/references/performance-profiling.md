@@ -1,6 +1,6 @@
 # Performance, Profiling & Benchmarking — Nuance & Craft Levers
 
-Use this file to turn a vague speed/memory/scale complaint into the 2–4 real craft levers behind it, then ask one clarifying question. Push toward measuring before changing: most "it's slow" asks need a profile before a fix.
+Use this file to turn a vague speed/memory/scale complaint into the 2–4 real craft levers behind it. SKILL.md says when to fix, build or ask. Push toward measuring before changing: most "it's slow" asks need a profile before a fix.
 
 ## Vague Ask → Concrete Craft Options
 

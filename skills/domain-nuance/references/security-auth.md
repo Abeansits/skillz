@@ -1,6 +1,6 @@
 # Security & Auth Engineering — Nuance & Craft Levers
 
-Use this file to turn a vague security/auth concern into the 2–4 real craft levers behind it, then ask one clarifying question. Name the threat each lever addresses; security choices trade off risk, usability, and operational cost.
+Use this file to turn a vague security/auth concern into the 2–4 real craft levers behind it. SKILL.md says when to fix, build or ask. Name the threat each lever addresses; security choices trade off risk, usability, and operational cost.
 
 ## Vague Ask → Concrete Craft Options
 

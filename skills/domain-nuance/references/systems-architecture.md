@@ -1,6 +1,6 @@
 # Systems & Backend Architecture — Nuance & Craft Levers
 
-Use this file to turn a vague reliability/scale/quality request into the 2–4 real craft levers behind it, then ask one clarifying question. Name the failure mode each lever addresses; architecture choices are tradeoffs, not upgrades.
+Use this file to turn a vague reliability/scale/quality request into the 2–4 real craft levers behind it. SKILL.md says when to fix, build or ask. Name the failure mode each lever addresses; architecture choices are tradeoffs, not upgrades.
 
 ## Vague Ask → Concrete Craft Options
 
