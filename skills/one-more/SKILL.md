@@ -25,7 +25,7 @@ These are natural-language directions to the skill. They work without a CLI.
 - **audit** — Try to break a gameplay promise. Use the [field guide](references/field-guide.md) for probes and targeted repairs. Report untested areas.
 - **duel** — Compare two builds without revealing the author's favorite. Use the [comparison protocol](references/duel.md) before collecting results.
 
-For research claims and transfer limits read [the evidence notes](references/research.md). The skill needs no tools of its own.
+For research claims and transfer limits read [the evidence notes](references/research.md). The skill needs no tools of its own. If the project has a `tools/one-more/` folder, read its README for executable checks.
 
 ## Follow the moment
 

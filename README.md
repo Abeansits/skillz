@@ -24,7 +24,6 @@ description: When to use it, in one line.
 | --- | --- |
 | [be-delusional](skills/be-delusional/SKILL.md) | Turn a modest ask into an ambitious one: aim for the version people remember, with a guardrail and an honest fallback. |
 | [codebase-entropy-reduction](skills/codebase-entropy-reduction/SKILL.md) | Long-running /goal prompt that systematically refactors a codebase toward single sources of truth, deep modules, and enforced architecture. |
-| [design-grok-bot](skills/design-grok-bot/SKILL.md) | Design and create a new Grok Bot: pin one job, ask a few preferences, write the persona, then verify the live profile. |
 | [domain-nuance](skills/domain-nuance/SKILL.md) | When someone says how a thing feels, looks, sounds or holds up, load that domain's craft levers, then fix it, choose good defaults, or ask one question with symptoms to pick from. |
 | [hillclimb](skills/hillclimb/SKILL.md) | Improve one number step by step: freeze the measurement, change one thing, keep it or undo it, stop at a target or a cap. Adapted from pstack (MIT). |
 | [investigate](skills/investigate/SKILL.md) | Answer a question with evidence: go to the source, try to prove yourself wrong, mark how sure you are. For outside questions and for code. Adapted from pstack (MIT). |
@@ -33,10 +32,18 @@ description: When to use it, in one line.
 | [prove-it-works](skills/prove-it-works/SKILL.md) | Before saying "done", check the real result where the user will use it, and say what you saw. Adapted from pstack (MIT). |
 | [prove-service-live](skills/prove-service-live/SKILL.md) | Before claiming a service is live, probe the process that should be serving — a green build is not enough. |
 | [refactor](skills/refactor/SKILL.md) | Restructure code without changing what it does: pin the behavior, delete first, move in small steps, compare old and new. Adapted from pstack (MIT). |
-| [routine-healthcheck](skills/routine-healthcheck/SKILL.md) | Audit a fleet's scheduled and event routines for waste (too frequent, dead, duplicate, leftover). |
 | [security-audit](skills/security-audit/SKILL.md) | Source-first security review of a codebase, with a full audit workflow when one is explicitly requested. Adapted from Cloudflare's security-audit skill (MIT). |
-| [token-budget](skills/token-budget/SKILL.md) | Measure where an agent fleet's tokens go, rank fixes, and run a repeatable before/after check. |
 | [token-maxing](skills/token-maxing/SKILL.md) | Spend spare coding-agent quota on ranked codebase, CI, test, and agent-tooling wins. Ten playbooks adapted from Theo's Dec 2026 thread. |
+
+### For Grok Bot fleets
+
+These need the Grok Bot machine: they create bots, or read bot data under `/home/box/agent-data`.
+
+| Skill | What it does |
+| --- | --- |
+| [design-grok-bot](skills/design-grok-bot/SKILL.md) | Design and create a new Grok Bot: pin one job, ask a few preferences, write the persona, then verify the live profile. |
+| [routine-healthcheck](skills/routine-healthcheck/SKILL.md) | Audit a fleet's scheduled and event routines for waste (too frequent, dead, duplicate, leftover). |
+| [token-budget](skills/token-budget/SKILL.md) | Measure where an agent fleet's tokens go, rank fixes, and run a repeatable before/after check. |
 | [transcript-healthcheck](skills/transcript-healthcheck/SKILL.md) | Scan recent bot transcripts for user friction and propose skills, bots, or routines that would remove it. |
 
 ## Use them in Claude
@@ -47,6 +54,22 @@ description: When to use it, in one line.
 - **Claude Code on one machine:** `/plugin install skillz --marketplace Abeansits/skillz`
 
 The list in `.claude-plugin/marketplace.json` picks which skills the plugin has.
+
+## Link them on your own machine
+
+Linking a clone into Claude Code and Codex keeps every skill current with `git pull`. Run this from the repo. It leaves out the Grok Bot skills and never replaces a skill that's already there, so run it again after adding one.
+
+```sh
+mkdir -p ~/.claude/skills ~/.codex/skills
+for s in "$PWD"/skills/*; do
+  case "${s##*/}" in design-grok-bot|routine-healthcheck|token-budget|transcript-healthcheck) continue ;; esac
+  for d in ~/.claude/skills ~/.codex/skills; do
+    [ -e "$d/${s##*/}" ] || ln -s "$s" "$d/"
+  done
+done
+```
+
+Use either the links or the plugin for the four plugin skills, not both, or they show up twice.
 
 ## Spotlight: mac-cleanup
 
