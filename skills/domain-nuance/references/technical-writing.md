@@ -1,6 +1,6 @@
 # Technical Writing, RFCs & Specs — Nuance & Craft Levers
 
-Use this file to turn a vague complaint about a doc, RFC, spec, or PR description into the 2–4 real craft levers behind it, then ask one clarifying question. Match the fix to the reader and the decision the doc needs to produce.
+Use this file to turn a vague complaint about a doc, RFC, spec, or PR description into the 2–4 real craft levers behind it. SKILL.md says when to fix, build or ask. Match the fix to the reader and the decision the doc needs to produce.
 
 ## Vague Ask → Concrete Craft Options
 

@@ -1,6 +1,6 @@
 # Video Editing & Motion — Nuance & Craft Levers
 
-Use this file to turn a vague edit request into the 2–4 real craft levers behind it, then ask one clarifying question. Timings are starting points at typical frame rates (e.g. 12 frames ≈ 0.5 s at 24 fps, 0.4 s at 30 fps).
+Use this file to turn a vague edit request into the 2–4 real craft levers behind it. SKILL.md says when to fix, build or ask. Timings are starting points at typical frame rates (e.g. 12 frames ≈ 0.5 s at 24 fps, 0.4 s at 30 fps).
 
 ## Vague Ask → Concrete Craft Options
 

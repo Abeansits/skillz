@@ -1,6 +1,6 @@
 # Audio & Sound Design — Nuance & Craft Levers
 
-Use this file to turn a vague mix/clarity/impact complaint into the 2–4 real craft levers behind it, then ask one clarifying question. Frequencies and levels are starting points to tune by ear and meter, not rules.
+Use this file to turn a vague mix/clarity/impact complaint into the 2–4 real craft levers behind it. SKILL.md says when to fix, build or ask. Frequencies and levels are starting points to tune by ear and meter, not rules.
 
 ## Vague Ask → Concrete Craft Options
 
