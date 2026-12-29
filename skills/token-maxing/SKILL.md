@@ -18,7 +18,7 @@ These playbooks work in Cursor, Codex, Claude Code, Antigravity, or any other co
 
 Use this skill when the user has spare coding-agent subscription quota and wants to spend it on high-leverage work: agent history retention, compute, tool calls, runtime, evals, slop, cost, open PRs/issues, tests, or CI.
 
-Skip it when the user wants a token-spend audit (`token-budget`), a single known refactor (`refactor`), a long architectural cleanup (`codebase-entropy-reduction`), or a read-only correctness audit (`implicit-states`, `retries-and-races`, `half-finished-work`, `deploy-safety`, `silent-failures`, `multiple-sources-of-truth`).
+Skip it when the user wants a token-spend audit (`token-budget`), a single known refactor (`refactor`), a long architectural cleanup (`codebase-entropy-reduction`), or a read-only hunt for hidden bugs (`correctness-audit`).
 
 ## Guardrails
 
