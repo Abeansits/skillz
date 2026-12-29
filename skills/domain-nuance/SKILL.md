@@ -1,6 +1,6 @@
 ---
 name: domain-nuance
-description: "Load before acting on feedback about how something feels, looks, sounds, reads or holds up, in games, web/app UI, video, audio, charts, backend, AI agents, security, docs or performance. Covers casual reactions and open-ended asks: 'feels floaty', 'camera is laggy', 'too hard', 'make it more fun', 'looks cheap', 'do a design pass', 'make it epic', 'sounds muddy', 'tighten the cut', 'chart is too busy', 'make it more reliable', 'make the agent smarter', 'doc is too long'. Gives the domain's craft terms, causes to check and mistakes to avoid, and says when to just fix it, pick good defaults or ask one question. Use it together with design, art or build skills; they don't replace it. Skip exact instructions (a named technique or value), factual questions and routine chores."
+description: "Load before acting on feedback about how something feels, looks, sounds, reads or holds up, in games, web/app UI, video, audio, charts, backend, AI agents, security, docs or performance. Covers casual reactions and open-ended asks: 'feels floaty', 'camera is laggy', 'too hard', 'make it more fun', 'looks cheap', 'do a design pass', 'make it epic', 'sounds muddy', 'tighten the cut', 'the ending makes no sense', 'chart is too busy', 'make it more reliable', 'make the agent smarter', 'doc is too long'. Gives the domain's craft terms, causes to check and mistakes to avoid, and says when to just fix it, pick good defaults or ask one question. Use it together with design, art or build skills; they don't replace it. Skip exact instructions (a named technique or value), factual questions and routine chores."
 ---
 
 # Domain Nuance — bring the expert's levers, ask only when it matters
@@ -31,7 +31,7 @@ Don't ask if:
 | Signal in the task | File |
 | --- | --- |
 | gameplay, movement, camera, combat, difficulty, fun and pacing, shaders, game animation, frame rate, multiplayer lag (2D or 3D) | references/3d-games.md |
-| cuts, timeline, pacing, transitions, color grade, footage | references/video-editing.md |
+| video storytelling, character motivation, setup and payoff, cuts, timeline, pacing, transitions, color grade, footage | references/video-editing.md |
 | web/app UI, visual design, color, components, interactions, layout, loading states | references/ui-interaction.md |
 | backend, services, APIs, databases, reliability, scaling, observability | references/systems-architecture.md |
 | LLM apps, agents, prompts, tools, RAG, evals, model cost/latency | references/ai-agents-evals.md |
