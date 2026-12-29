@@ -24,6 +24,7 @@ description: When to use it, in one line.
 | --- | --- |
 | [be-delusional](skills/be-delusional/SKILL.md) | Turn a modest ask into an ambitious one: aim for the version people remember, with a guardrail and an honest fallback. |
 | [codebase-entropy-reduction](skills/codebase-entropy-reduction/SKILL.md) | Long-running /goal prompt that systematically refactors a codebase toward single sources of truth, deep modules, and enforced architecture. |
+| [correctness-audit](skills/correctness-audit/SKILL.md) | Read-only hunt for hidden bugs: double runs, crashes halfway, unsafe deploys, silent failures, impossible states and conflicting copies of data. A second agent tries to disprove each finding. Adapted from Marko Marinovic. |
 | [domain-nuance](skills/domain-nuance/SKILL.md) | When someone says how a thing feels, looks, sounds or holds up, load that domain's craft levers, then fix it, choose good defaults, or ask one question with symptoms to pick from. |
 | [hillclimb](skills/hillclimb/SKILL.md) | Improve one number step by step: freeze the measurement, change one thing, keep it or undo it, stop at a target or a cap. Adapted from pstack (MIT). |
 | [investigate](skills/investigate/SKILL.md) | Answer a question with evidence: go to the source, try to prove yourself wrong, mark how sure you are. For outside questions and for code. Adapted from pstack (MIT). |
