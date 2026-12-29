@@ -1,6 +1,6 @@
 ---
 name: investigate
-description: Answer a question with evidence you can check, for both outside questions (tools, models, facts, "is this true?", "which should we use?") and code questions ("how does this work?", "why is it like this?", "what caused this?"). Use when a decision or a claim depends on the answer. Read-only, it changes nothing. Skip it for a quick lookup.
+description: "Load before answering a question whose answer someone will rely on, even if you think you already know it. Covers claims to check ('is it true that...', 'legit?', 'fact check this'), choices between tools, models or approaches ('which should we use?', 'what's best right now?'), health, science and product questions, and code questions ('why is it like this?', 'how does this work?', 'what caused this?'). Goes to the source, looks for what would prove the answer wrong, and says how sure it is. Read-only, it changes nothing. Skip it for a quick lookup, such as what one function returns, where a file is or how to run a common command."
 ---
 
 # Investigate
